@@ -1,0 +1,1188 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Barback</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one sticky header with tabs; an order composer on top, a live ticket rail below; cards are bar tickets. */
+:root{
+  --bg:#EDF1EF; --surface:#FFFFFF; --surface2:#E2E8E5; --ink:#14201C; --muted:#56675F; --line:#C9D4CF;
+  --brass:#9A6510; --brass-soft:#F4E6CC; --bottle:#1B6A4F; --bottle-soft:#D5EBE2; --danger:#A93636; --liquid:#D99A2B; --glass:#3B4B45;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0D1311; --surface:#151E1B; --surface2:#1C2824; --ink:#E6EEEA; --muted:#93A69E; --line:#2A3934;
+  --brass:#E3A946; --brass-soft:#3A2D14; --bottle:#56BC93; --bottle-soft:#173329; --danger:#E07070; --liquid:#E3A946; --glass:#B8C8C1; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0D1311; --surface:#151E1B; --surface2:#1C2824; --ink:#E6EEEA; --muted:#93A69E; --line:#2A3934;
+  --brass:#E3A946; --brass-soft:#3A2D14; --bottle:#56BC93; --bottle-soft:#173329; --danger:#E07070; --liquid:#E3A946; --glass:#B8C8C1; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font:800 22px/1 var(--f-display);letter-spacing:-.01em}
+.brand small{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:10px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+main{padding-block:18px 60px}
+h2{font:700 19px/1.2 var(--f-display);margin:0;text-wrap:balance}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+/* Composer */
+.composer{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.inrow{display:flex;gap:10px;align-items:stretch}
+.inrow textarea{flex:1;min-width:0;resize:vertical;min-height:58px;max-height:200px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:17px}
+.mic{flex:none;width:58px;border-radius:12px;border:0;background:var(--brass);color:var(--surface);display:grid;place-items:center}
+.mic svg{width:26px;height:26px}
+.mic.kb{background:var(--surface2);color:var(--ink);border:1.5px dashed var(--brass)}
+.mic.live{background:var(--danger);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--danger) 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){.mic.live{animation:none}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);padding:9px 14px;border-radius:9px;font-weight:600}
+.btn.primary{background:var(--bottle);border-color:var(--bottle);color:var(--surface)}
+.btn.ghost{background:none}
+.btn.small{padding:5px 10px;font-size:13px}
+.hint{color:var(--muted);font-size:13px}
+.status{font-size:13px;color:var(--muted);min-height:1.2em}
+.quick{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.quick>*{flex:none}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 11px;font-size:13px}
+button.chip:hover{border-color:var(--brass)}
+.answer{background:var(--brass-soft);border-radius:10px;padding:12px 14px;white-space:pre-wrap}
+/* Tickets */
+.orders{display:grid;gap:18px;margin-top:18px}
+.order{border-radius:14px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.order.served{opacity:.55}
+.ohead{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.ohead .tno{font:700 15px var(--f-mono);color:var(--brass)}
+.ohead .said{order:9;flex:1 1 100%;min-width:0;color:var(--muted);font-style:italic;overflow-wrap:anywhere}
+.ohead .sp{margin-left:auto}
+.example{background:var(--brass-soft);color:var(--brass);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:5px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:0}
+.item{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:14px;border-bottom:1px solid var(--line)}
+.items .item:last-child{border-bottom:0}
+@media (min-width:920px){.items .item:nth-child(odd){border-right:1px solid var(--line)}}
+.pic{width:112px;height:112px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;position:relative}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic svg{width:70px;height:92px}
+.qty{position:absolute;top:6px;left:6px;background:var(--ink);color:var(--surface);font:700 13px var(--f-mono);padding:2px 7px;border-radius:6px}
+.ititle{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ititle h3{font:700 19px/1.15 var(--f-display);margin:0}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 8px}
+.tag{font-size:12px;padding:1px 8px;border-radius:5px;background:var(--surface2);color:var(--muted);font-weight:500}
+.tag.grp{background:var(--bottle-soft);color:var(--bottle);font-weight:700}
+.tag.warn{background:var(--brass-soft);color:var(--brass);font-weight:700}
+.glassline{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:9px;padding:6px 10px;margin-bottom:8px}
+.glassline svg{width:26px;height:34px;flex:none}
+.glassline img{width:44px;height:44px;flex:none;border-radius:7px;object-fit:contain;background:#fff}
+.gphoto{width:100%;height:100%;object-fit:cover}
+img.bottle{object-fit:contain!important;padding:8px;background:#fff}
+.card .cp img.bottle{padding:14px}
+ul.ing li .in{display:flex;align-items:center;gap:8px;min-width:0}
+.ib{width:26px;height:26px;flex:none;border-radius:6px;background:#fff;object-fit:contain;padding:2px;border:1px solid var(--line)}
+span.ib{background:var(--surface2)}
+.glassline b{display:block;font-size:14px}
+.glassline span{color:var(--muted);font-size:12.5px}
+.sec{margin-top:8px}
+.sec .lbl{display:block;margin-bottom:3px}
+ul.ing{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+ul.ing li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px dotted var(--line);padding:3px 0;font-size:14px}
+ul.ing li .m{font:500 12.5px var(--f-mono);color:var(--brass);text-align:right;max-width:42vw;font-variant-numeric:tabular-nums}
+.mixers{display:flex;gap:5px;flex-wrap:wrap}
+.mixers span{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+details.steps summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--bottle)}
+details.steps p{margin:4px 0 0;font-size:14px}
+.note{font-size:13px;color:var(--muted);margin-top:6px}
+.alts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted)}
+/* Library */
+.libbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.libbar input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:16px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.card .cp{aspect-ratio:1;max-width:100%;background:var(--surface2);display:grid;place-items:center}
+.card .cp img{width:100%;height:100%;object-fit:cover}
+.card .cp svg{width:46%;height:60%}
+.card .cb{padding:8px 10px}
+.card .cb b{display:block;font-size:14px;line-height:1.25}
+.card .cb span{font-size:12px;color:var(--muted)}
+.more{margin-top:14px;text-align:center}
+/* Glasses */
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.gcard .gp{width:96px;height:96px;border-radius:9px;overflow:hidden;background:var(--surface2);display:grid;place-items:center}
+.gcard .gp img{width:100%;height:100%;object-fit:contain;background:#fff}
+.gcard svg{width:54px;height:70px}
+.gcard .credit{font-size:11px;margin-top:6px;overflow-wrap:anywhere}
+.gcard .credit a{color:var(--muted)}
+.gcard b{font-family:var(--f-display);font-size:16px}
+.gcard p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+/* Modal */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(5,10,8,.55);display:grid;place-items:end center;padding:env(safe-area-inset-top,0px) 0 0}
+.sheet{background:var(--surface);width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){.modal{place-items:center}.sheet{border-radius:16px}}
+.sheet .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);gap:10px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--brass);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.till{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;vertical-align:middle}
+.tb{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:5px;color:#fff;line-height:1.3}
+.tb.tab{background:#3D4247}.tb.cat{background:#2F6FB5}.tb.size{background:#B5863A}.tb.item{background:#5C7D38}.tb.void{background:#9E3434}
+.tb.pad{background:#E7E2D2;color:#222}
+.tb.find{background:none;color:var(--ink);border:1.5px dashed var(--muted);font-weight:600}
+.ar{color:var(--muted);font-weight:700}
+.tw{font-size:12.5px;font-weight:600;color:var(--muted);margin:4px 0 2px}
+details.ring{border-top:1px dashed var(--line);padding:10px 14px;background:var(--bg)}
+details.ring summary{cursor:pointer;font-weight:700;color:var(--bottle)}
+details.ring ol{margin:8px 0 0;padding-left:20px;display:grid;gap:8px}
+details.ring li .tw{display:block}
+.tillsearch{display:grid;gap:10px;margin-bottom:16px}
+.tillsearch input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:16px}
+.screen{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.screen h3{font:700 16px var(--f-display);margin:0 0 8px}
+.screen .grp{margin-top:8px}
+.screen .btns{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.tres{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px}
+img[data-zoom]{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:40;background:rgba(6,9,8,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#EEF2F0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.lbtop{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.lbc{font:500 13px var(--f-mono);opacity:.8}
+.lbx,.lbn{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;width:44px;height:44px;font-size:22px;line-height:1;display:grid;place-items:center}
+.lbn[disabled]{opacity:.25}
+.lbstage{position:relative;display:grid;place-items:center;padding:0 12px;min-height:0;touch-action:pan-y}
+.lbstage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.lbstage img.onwhite{background:#fff;padding:18px}
+.lbload{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:12px;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:999px}
+.lbbot{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:12px 14px 16px}
+.lbcap{text-align:center;min-width:0}
+.lbcap b{display:block;font:700 17px var(--f-display)}
+.lbcap span{display:block;font-size:12px;opacity:.75;overflow-wrap:anywhere}
+.lbcap a{color:#fff}
+footer{color:var(--muted);font-size:12px;margin-top:30px}
+@media (max-width:520px){
+  .item{grid-template-columns:84px minmax(0,1fr);gap:11px}
+  .pic{width:84px;height:84px}.pic svg{width:52px;height:70px}
+  .brand small{display:none}
+}
+</style>
+
+<header><div class="wrap hrow">
+  <div class="brand"><svg width="26" height="32" viewBox="0 0 48 64" aria-hidden="true"><path d="M6 8 L42 8 L24 30 Z M24 30 V54 M14 56 H34" fill="none" stroke="var(--brass)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 12 H37 L24 27 Z" fill="var(--brass)" opacity=".45"/></svg><div><b>Barback</b><br><small>Orders, recipes &amp; glassware</small></div></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-orders" aria-selected="true" data-tab="orders">Orders</button>
+    <button role="tab" id="tab-library" aria-selected="false" data-tab="library">Drinks</button>
+    <button role="tab" id="tab-glasses" aria-selected="false" data-tab="glasses">Glasses</button>
+    <button role="tab" id="tab-till" aria-selected="false" data-tab="till">Till</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section id="view-orders">
+    <div class="composer">
+      <label class="lbl" for="order">Guest order</label>
+      <div class="inrow">
+        <textarea id="order" rows="2" placeholder="e.g. 2 mojitos, a Hennessy and coke, a glass of Merlot and a Guinness"></textarea>
+        <button class="mic" id="mic" type="button" aria-label="Speak the order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="add" type="button">Make ticket</button>
+        <button class="btn" id="ask" type="button">Ask a bar question</button>
+        <span class="status" id="status" role="status"></span>
+      </div>
+      <div class="hint" id="micHint"></div>
+      <div id="answer" class="answer" hidden></div>
+      <div class="quick" id="quick" aria-label="Popular orders"></div>
+    </div>
+    <div class="orders" id="orders"></div>
+  </section>
+
+  <section id="view-library" hidden>
+    <div class="libbar">
+      <input id="q" type="search" placeholder="Search a drink, brand or ingredient (e.g. rum, pineapple)" aria-label="Search drinks">
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+    <div class="more"><button class="btn" id="moreBtn" type="button" hidden>Show more</button></div>
+  </section>
+
+  <section id="view-glasses" hidden>
+    <p class="hint" style="margin-top:0">Every glass the app can ask you for, what it looks like and what goes in it.</p>
+    <div class="gl" id="gl"></div>
+  </section>
+
+  <section id="view-till" hidden>
+    <div class="tillsearch">
+      <label class="lbl" for="tq">Where is it on the till?</label>
+      <input id="tq" type="search" placeholder="e.g. double Hendricks, half Guinness, large Merlot, Hennessy and coke">
+      <div id="tres"></div>
+    </div>
+    <p class="hint">Your till’s screens, copied from your photos. Button colours match the guide: <span class="till"><span class="tb tab">Screen tab</span><span class="tb cat">Category</span><span class="tb size">Size</span><span class="tb item">Drink</span></span></p>
+    <div id="screens"></div>
+  </section>
+
+  <footer>Cocktail recipes and photos: TheCocktailDB (free public API). Spirits, wine, beer and serving guide built in. Smart parsing by Claude when available.</footer>
+</main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lbtop"><span id="lbCount" class="lbc"></span><button class="lbx" id="lbClose" type="button" aria-label="Close">✕</button></div>
+  <div class="lbstage" id="lbStage"><img id="lbImg" alt=""><span class="lbload" id="lbLoad"><span class="spin"></span>Loading full size…</span></div>
+  <div class="lbbot"><button class="lbn" id="lbPrev" type="button" aria-label="Previous photo">‹</button><div class="lbcap"><b id="lbCap"></b><span id="lbCredit"></span></div><button class="lbn" id="lbNext" type="button" aria-label="Next photo">›</button></div>
+</div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="bar"><b id="mTitle" style="font-family:var(--f-display);font-size:17px">Drink</b><div class="actions"><button class="btn small primary" id="mAdd" type="button">Add to ticket</button><button class="btn small" id="mClose" type="button">Close</button></div></div>
+  <div id="mBody"></div>
+</div></div>
+
+<script>
+// Curated bar catalog: spirits, wines, beers, soft drinks and modern classics missing from the cocktail API.
+// Fields: n name, al aliases, grp group, sub style, g glass key, serve how to pour, mix common mixers, gar garnish, note tip, ing recipe, steps
+window.BAR_CATALOG = (function () {
+  const out = [];
+  const add = (grp, defaults, rows) => rows.forEach(r => out.push(Object.assign({ grp }, defaults, typeof r === 'string' ? { n: r } : r)));
+
+  const RUM_NEAT = { g: 'rocks', serve: 'Neat or on the rocks: 50 ml (double) / 25–35 ml (single) in a rocks glass. With a mixer: highball over ice, top with the mixer.' };
+  add('Rum', Object.assign({}, RUM_NEAT, { mix: ['Coke + lime wedge', 'Soda water + lime', 'Pineapple juice', 'Ginger beer'], gar: 'Lime wedge' }), [
+    { n: 'White rum', al: ['light rum', 'silver rum'], sub: 'White / light rum', note: 'Best for mixing: Mojito, Daiquiri, Cuba Libre, Piña Colada.' },
+    { n: 'Bacardi', al: ['bacardi carta blanca', 'bacardi white'], sub: 'White rum' },
+    { n: 'Havana Club', al: ['havana club 3', 'havana'], sub: 'White / aged Cuban rum' },
+    { n: 'Captain Morgan', al: ['captain morgan spiced', 'captain', 'morgan'], sub: 'Spiced rum', mix: ['Coke + lime', 'Ginger ale', 'Ginger beer'], gar: 'Lime wedge' },
+    { n: 'Spiced rum', sub: 'Spiced rum', mix: ['Coke + lime', 'Ginger ale', 'Ginger beer'] },
+    { n: 'Kraken', al: ['kraken rum', 'kraken black spiced'], sub: 'Black spiced rum', mix: ['Coke', 'Ginger beer + lime'] },
+    { n: 'Dark rum', al: ['black rum'], sub: 'Dark rum', mix: ['Ginger beer + lime (Dark ’n’ Stormy)', 'Coke', 'Pineapple juice'] },
+    { n: 'Gold rum', al: ['golden rum', 'amber rum'], sub: 'Gold rum' },
+    { n: 'Malibu', al: ['malibu coconut', 'coconut rum'], sub: 'Coconut rum liqueur', mix: ['Pineapple juice', 'Coke', 'Cranberry juice', 'Orange juice'], gar: 'Pineapple wedge or cherry', note: 'Usually served long over ice, rarely neat.' },
+    { n: 'Mount Gay', al: ['mount gay eclipse'], sub: 'Barbados gold rum' },
+    { n: 'Appleton Estate', al: ['appleton'], sub: 'Jamaican aged rum' },
+    { n: 'Diplomatico', al: ['diplomatico reserva', 'diplomatico reserva exclusiva'], sub: 'Venezuelan aged rum', serve: 'Sipping rum: neat or with one large cube in a rocks glass.', gar: 'Orange peel (optional)' },
+    { n: 'Bumbu', sub: 'Caribbean flavoured rum', serve: 'Neat over ice or with coke.' },
+    { n: 'Sailor Jerry', sub: 'Spiced rum', mix: ['Coke + lime', 'Ginger beer'] },
+    { n: 'Myers’s', al: ['myers', 'myers rum'], sub: 'Dark Jamaican rum' },
+    { n: 'Plantation', al: ['plantation rum'], sub: 'Aged rum' },
+    { n: 'Ron Zacapa', al: ['zacapa', 'zacapa 23'], sub: 'Premium aged rum', serve: 'Sipping rum: neat or one large cube in a rocks glass or snifter.', mix: ['Neat is best', 'Ginger ale (if asked)'] },
+  ]);
+
+  const WH = { g: 'rocks', serve: 'Neat: 25–50 ml, no ice, in a Glencairn or rocks glass. On the rocks: rocks glass with large ice. With a mixer: highball over ice.', mix: ['Coke', 'Ginger ale', 'Soda water', 'A few drops of water (neat)'], gar: 'None; lemon or orange twist with soda' };
+  add('Whisky', WH, [
+    { n: 'Whisky', al: ['whiskey'], sub: 'Whisky' },
+    { n: 'Jack Daniel’s', al: ['jack daniels', 'jack', 'jd', 'jack daniel'], sub: 'Tennessee whiskey', mix: ['Coke + lime (Jack & Coke)', 'Ginger ale', 'Sprite / lemonade'] },
+    { n: 'Jameson', al: ['jameson irish'], sub: 'Irish whiskey', mix: ['Ginger ale + lime', 'Coke', 'Soda'] },
+    { n: 'Johnnie Walker Black Label', al: ['black label', 'johnnie walker black', 'jw black'], sub: 'Blended Scotch, 12 years' },
+    { n: 'Johnnie Walker Red Label', al: ['red label', 'johnnie walker red', 'jw red'], sub: 'Blended Scotch' },
+    { n: 'Johnnie Walker Blue Label', al: ['blue label', 'johnnie walker blue', 'jw blue'], sub: 'Premium blended Scotch', serve: 'Neat, or with a glass of iced water on the side. Never with a mixer unless asked.', mix: ['Neat', 'Chilled water on the side'] },
+    { n: 'Johnnie Walker Double Black', al: ['double black'], sub: 'Smoky blended Scotch' },
+    { n: 'Johnnie Walker', al: ['johnnie walker', 'johnny walker'], sub: 'Blended Scotch' },
+    { n: 'Chivas Regal', al: ['chivas', 'chivas 12', 'chivas 18'], sub: 'Blended Scotch' },
+    { n: 'Glenfiddich', al: ['glenfiddich 12', 'glenfiddich 15'], sub: 'Single malt Scotch', serve: 'Neat in a Glencairn, or with one cube or a few drops of water.' },
+    { n: 'The Glenlivet', al: ['glenlivet'], sub: 'Single malt Scotch', serve: 'Neat in a Glencairn, or with one cube or a few drops of water.' },
+    { n: 'The Macallan', al: ['macallan', 'macallan 12'], sub: 'Single malt Scotch', serve: 'Neat in a Glencairn, or with one cube or a few drops of water.' },
+    { n: 'Monkey Shoulder', sub: 'Blended malt Scotch' },
+    { n: 'Jim Beam', al: ['beam'], sub: 'Bourbon', mix: ['Coke', 'Ginger ale', 'Lemonade'] },
+    { n: 'Maker’s Mark', al: ['makers mark', 'makers'], sub: 'Bourbon' },
+    { n: 'Woodford Reserve', al: ['woodford'], sub: 'Bourbon' },
+    { n: 'Bulleit', al: ['bulleit bourbon', 'bulleit rye'], sub: 'Bourbon / rye' },
+    { n: 'Crown Royal', al: ['crown'], sub: 'Canadian whisky' },
+    { n: 'Bourbon', sub: 'American bourbon' },
+    { n: 'Scotch', al: ['scotch whisky'], sub: 'Scotch whisky' },
+    { n: 'Single malt', al: ['single malt scotch'], sub: 'Single malt Scotch', serve: 'Neat in a Glencairn, or with a few drops of water.' },
+    { n: 'Rye whiskey', al: ['rye'], sub: 'Rye whiskey' },
+    { n: 'Fireball', al: ['fireball cinnamon'], sub: 'Cinnamon whisky liqueur', g: 'shot', serve: 'Ice-cold shot (25–35 ml), or long with coke or ginger ale.', mix: ['Coke', 'Ginger ale', 'Apple juice'] },
+  ]);
+
+  add('Vodka', { g: 'highball', serve: 'Usually long: 50 ml over ice in a highball, topped with the mixer. Neat: chilled shot. On the rocks: rocks glass.', mix: ['Soda water + lime', 'Tonic + lime', 'Cranberry juice', 'Orange juice (Screwdriver)', 'Red Bull', 'Sprite / lemonade', 'Coke'], gar: 'Lime wedge' }, [
+    { n: 'Vodka', sub: 'Vodka' },
+    { n: 'Absolut', al: ['absolut vodka'], sub: 'Swedish vodka' },
+    { n: 'Grey Goose', al: ['goose'], sub: 'French premium vodka' },
+    { n: 'Smirnoff', al: ['smirnoff red', 'smirnoff vodka'], sub: 'Vodka' },
+    { n: 'Ketel One', sub: 'Dutch vodka' },
+    { n: 'Belvedere', sub: 'Polish premium vodka' },
+    { n: 'Tito’s', al: ['titos'], sub: 'American vodka' },
+    { n: 'Cîroc', al: ['ciroc'], sub: 'Grape vodka', mix: ['Sprite / lemonade', 'Pineapple juice', 'Cranberry juice'] },
+  ]);
+
+  add('Gin', { g: 'balloon', serve: 'Gin & tonic: 50 ml gin over lots of ice in a balloon (copa) or highball, 150–200 ml tonic poured gently down a bar spoon.', mix: ['Tonic water', 'Soda water', 'Lemonade', 'Ginger ale'], gar: 'Lime wedge' }, [
+    { n: 'Gin', sub: 'London dry gin' },
+    { n: 'Gordon’s', al: ['gordons'], sub: 'London dry gin' },
+    { n: 'Tanqueray', al: ['tanqueray gin', 'tanq'], sub: 'London dry gin', gar: 'Lime wedge' },
+    { n: 'Tanqueray No. Ten', al: ['tanqueray 10', 'tanqueray ten', 'tanq 10', 'tanq ten'], sub: 'Citrus gin', gar: 'Pink grapefruit slice' },
+    { n: 'Tanqueray Rangpur', al: ['rangpur', 'tanq rangpur'], sub: 'Rangpur lime gin', gar: 'Lime wedge' },
+    { n: 'Tanqueray Flor de Sevilla', al: ['tanqueray seville', 'tanq seville', 'seville gin', 'sevilla'], sub: 'Orange gin', gar: 'Orange slice' },
+    { n: 'Tanqueray Blackcurrant Royale', al: ['tanq blackcurrant', 'tanqueray blackcurrant', 'blackcurrant gin'], sub: 'Blackcurrant gin', gar: 'Orange slice or blackberries' },
+    { n: 'Tanqueray 0.0%', al: ['tanqueray 0', 'tanqueray zero', 'tanqueray alcohol free', 'alcohol free gin', 'zero gin'], sub: 'Alcohol-free gin', gar: 'Lime wedge' },
+    { n: 'Bombay Bramble', al: ['bramble gin', 'bombay bramble gin'], sub: 'Berry gin', gar: 'Lemon slice or berries' },
+    { n: 'Monkey 47', al: ['monkey47'], sub: 'Premium German gin', gar: 'Grapefruit peel or apple slice' },
+    { n: 'Villa Ascenti', al: ['villa ascenti gin'], sub: 'Italian gin', gar: 'Grapes or thyme sprig' },
+    { n: 'Warner\u2019s Elderflower', al: ['warners elderflower', 'elderflower gin'], sub: 'Elderflower gin', gar: 'Lemon slice' },
+    { n: 'Warner\u2019s Rhubarb', al: ['warners rhubarb', 'rhubarb gin'], sub: 'Rhubarb gin', gar: 'Strawberry or orange slice', mix: ['Lemonade', 'Ginger ale', 'Tonic'] },
+    { n: 'Bombay Sapphire', al: ['bombay'], sub: 'London dry gin', gar: 'Lime wedge' },
+    { n: 'Hendrick’s', al: ['hendricks'], sub: 'Scottish gin', gar: 'Cucumber slices' },
+    { n: 'Beefeater', sub: 'London dry gin' },
+    { n: 'Gin Mare', sub: 'Mediterranean gin', gar: 'Rosemary sprig + orange peel' },
+    { n: 'Pink gin', al: ['gordons pink', 'pink gin and tonic'], sub: 'Flavoured gin', mix: ['Lemonade', 'Tonic'], gar: 'Strawberry or raspberries' },
+  ]);
+
+  add('Tequila', { g: 'shot', serve: 'As a shot: 25–35 ml in a shot glass with salt and a lime wedge. Sipping (añejo/reposado): neat in a snifter or rocks glass. Long: highball over ice.', mix: ['Grapefruit soda (Paloma)', 'Soda water + lime', 'Orange juice + grenadine (Sunrise)', 'Ginger beer'], gar: 'Lime wedge + salt' }, [
+    { n: 'Tequila', sub: 'Tequila' },
+    { n: 'Patrón', al: ['patron', 'patron silver', 'patron anejo'], sub: 'Premium tequila' },
+    { n: 'Don Julio', al: ['don julio 1942', 'don julio blanco', 'don julio reposado'], sub: 'Premium tequila' },
+    { n: 'Jose Cuervo', al: ['cuervo', 'jose cuervo gold'], sub: 'Tequila' },
+    { n: 'Casamigos', sub: 'Premium tequila' },
+    { n: 'Clase Azul', al: ['clase azul reposado'], sub: 'Ultra-premium reposado', serve: 'Sipping tequila: neat in a snifter or copita, slowly. No salt and lime.', mix: ['Neat'] , gar: 'Orange slice (optional)'},
+    { n: '1800 Tequila', al: ['1800'], sub: 'Tequila' },
+    { n: 'Mezcal', sub: 'Smoky agave spirit', serve: 'Neat in a copita or small rocks glass with orange slices and chili salt.', gar: 'Orange slice + sal de gusano / chili salt' },
+  ]);
+
+  add('Cognac & Brandy', { g: 'snifter', serve: 'Neat: 35–50 ml in a snifter, warmed by the hand. With a mixer: highball over ice.', mix: ['Ginger ale', 'Coke', 'Sprite', 'Soda water'], gar: 'Lemon or orange twist with a mixer' }, [
+    { n: 'Hennessy', al: ['hennessy vs', 'hennessy vsop', 'hennessy xo', 'henny'], sub: 'Cognac', mix: ['Ginger ale + lemon', 'Coke', 'Sprite'], note: 'VS is for mixing; VSOP and XO are usually neat or on the rocks.' },
+    { n: 'Rémy Martin', al: ['remy martin', 'remy', 'remy vsop', 'remy xo'], sub: 'Cognac' },
+    { n: 'Martell', al: ['martell vs', 'martell blue swift', 'martell cordon bleu'], sub: 'Cognac' },
+    { n: 'Courvoisier', sub: 'Cognac' },
+    { n: 'Cognac', sub: 'Cognac' },
+    { n: 'Brandy', sub: 'Brandy' },
+  ]);
+
+  add('Liqueur', { g: 'rocks', serve: 'Over ice in a rocks glass (25–50 ml), unless noted.', mix: [] }, [
+    { n: 'Baileys', al: ['baileys irish cream', 'bailey'], sub: 'Irish cream liqueur', serve: '50 ml over ice in a rocks glass, or in coffee.', mix: ['Ice', 'Coffee', 'Milk'], gar: 'Optional grated nutmeg or coffee beans' },
+    { n: 'Kahlúa', al: ['kahlua'], sub: 'Coffee liqueur', mix: ['Milk/cream (White Russian with vodka)', 'Coke', 'Coffee'] },
+    { n: 'Jägermeister', al: ['jagermeister', 'jager', 'jaeger', 'jagger'], sub: 'Herbal liqueur', g: 'shot', serve: 'Ice-cold shot (25 ml) straight from the freezer.', mix: ['Red Bull (Jägerbomb)', 'Ginger beer', 'Tonic'] },
+    { n: 'Aperol', sub: 'Bitter orange aperitif', g: 'wine-white', serve: 'Aperol Spritz: wine glass full of ice, 3 prosecco : 2 Aperol : 1 soda.', mix: ['Prosecco', 'Soda water'], gar: 'Orange slice' },
+    { n: 'Campari', sub: 'Red bitter aperitif', mix: ['Soda water', 'Orange juice', 'Tonic'], gar: 'Orange slice' },
+    { n: 'Amaretto', al: ['disaronno'], sub: 'Almond liqueur', mix: ['Lemon juice + sugar (Amaretto Sour)', 'Coke', 'Coffee'] },
+    { n: 'Cointreau', al: ['triple sec'], sub: 'Orange liqueur', note: 'Mostly used in Margarita, Cosmopolitan, Sidecar.' },
+    { n: 'Grand Marnier', sub: 'Cognac orange liqueur', g: 'snifter' },
+    { n: 'Sambuca', sub: 'Anise liqueur', g: 'shot', serve: 'Shot, traditionally with three coffee beans ("con la mosca"). Can be flamed briefly by a pro only.', mix: ['Neat'], gar: '3 coffee beans' },
+    { n: 'Limoncello', sub: 'Lemon liqueur', g: 'cordial', serve: 'Ice-cold, neat, in a small chilled cordial or shot glass.', mix: ['Prosecco', 'Soda water'] },
+    { n: 'Southern Comfort', al: ['soco'], sub: 'Fruit & spice whiskey liqueur', mix: ['Lemonade + lime', 'Coke', 'Ginger ale'] },
+    { n: 'Frangelico', sub: 'Hazelnut liqueur' },
+    { n: 'Midori', sub: 'Melon liqueur', mix: ['Lemonade', 'Sprite', 'Pineapple juice'] },
+    { n: 'Chambord', sub: 'Raspberry liqueur', mix: ['Champagne / prosecco', 'Lemonade'] },
+    { n: 'St-Germain', al: ['st germain', 'elderflower liqueur'], sub: 'Elderflower liqueur', mix: ['Prosecco + soda (Hugo)', 'Tonic'] },
+    { n: 'Pimm’s', al: ['pimms', 'pimms cup'], sub: 'Gin-based fruit cup', g: 'highball', serve: '50 ml Pimm’s over ice in a highball, top with lemonade.', mix: ['Lemonade', 'Ginger ale'], gar: 'Cucumber, strawberry, orange, mint' },
+    { n: 'Vermouth', al: ['martini rosso', 'martini bianco', 'sweet vermouth', 'dry vermouth', 'martini extra dry'], sub: 'Fortified aromatised wine', mix: ['Tonic', 'Soda'], gar: 'Orange or lemon slice' },
+    { n: 'Peach schnapps', al: ['archers', 'archers peach'], sub: 'Peach liqueur', mix: ['Lemonade', 'Orange juice', 'Cranberry juice'] },
+    { n: 'Absinthe', sub: 'Anise spirit (very strong)', serve: 'Traditional: 30 ml in a glass, slowly drip 90–150 ml iced water over a sugar cube on a slotted spoon.', mix: ['Iced water + sugar cube'] },
+    { n: 'Bitters (Origin, Alomo)', al: ['origin bitters', 'origin', 'alomo', 'alomo bitters', 'bitters'], sub: 'Herbal bitters', g: 'shot', serve: 'Chilled shot, or over ice in a rocks glass.', mix: ['Neat', 'Over ice', 'Coke'] },
+  ]);
+
+  const RED = { g: 'wine-red', serve: 'Standard pour 150 ml (175 ml in the UK), glass at most one-third full. Serve at 16–18 °C (cool room temperature). Hold the glass by the stem.', mix: [], gar: 'None' };
+  add('Wine', Object.assign({ sub: 'Red wine' }, RED), [
+    { n: 'Red wine', al: ['glass of red', 'house red', 'red'] },
+    { n: 'Merlot', sub: 'Red, soft and fruity' },
+    { n: 'Cabernet Sauvignon', al: ['cabernet', 'cab sav', 'cab'], sub: 'Red, full-bodied' },
+    { n: 'Pinot Noir', sub: 'Red, light-bodied', serve: 'Burgundy (wide bowl) glass, 150 ml, at 13–16 °C.' },
+    { n: 'Malbec', sub: 'Red, full-bodied' },
+    { n: 'Shiraz', al: ['syrah'], sub: 'Red, spicy, full-bodied' },
+    { n: 'Rioja', al: ['tempranillo'], sub: 'Spanish red' },
+    { n: 'Chianti', al: ['sangiovese'], sub: 'Italian red' },
+    { n: 'Zinfandel', al: ['zin'], sub: 'Red, jammy' },
+    { n: 'Pinotage', sub: 'South African red' },
+  ]);
+  const WHITE = { g: 'wine-white', sub: 'White wine', serve: 'Standard pour 150 ml (175 ml in the UK). Serve chilled at 8–10 °C. Hold by the stem.', mix: [], gar: 'None' };
+  add('Wine', WHITE, [
+    { n: 'White wine', al: ['glass of white', 'white'] },
+    { n: 'La Vivienda', al: ['vivienda', 'house white'], sub: 'House white wine' },
+    { n: 'Chardonnay', sub: 'White, rich (oaked or unoaked)', serve: 'Slightly wider white glass, 150 ml at 10–13 °C.' },
+    { n: 'Sauvignon Blanc', al: ['sauv blanc', 'savvy b'], sub: 'White, crisp and zesty' },
+    { n: 'Pinot Grigio', al: ['pinot gris'], sub: 'White, light and dry' },
+    { n: 'Riesling', sub: 'White, dry to sweet, aromatic' },
+    { n: 'Moscato', sub: 'Sweet, lightly sparkling white' },
+    { n: 'Chenin Blanc', al: ['chenin'], sub: 'White, fresh' },
+    { n: 'Rosé', al: ['rose', 'rose wine', 'glass of rose', 'blush'], sub: 'Rosé wine' },
+    { n: 'White Zinfandel', sub: 'Sweet rosé' },
+  ]);
+  const SPARK = { g: 'flute', sub: 'Sparkling wine', serve: 'Chill well (6–8 °C). Tilt the flute and pour slowly in two goes, about 125 ml. Open the bottle quietly: hold the cork, turn the bottle.', mix: ['Orange juice (Mimosa)', 'Peach purée (Bellini)', 'Aperol + soda (Spritz)'], gar: 'None' };
+  add('Champagne & Sparkling', SPARK, [
+    { n: 'Champagne', al: ['bubbly', 'glass of champagne', 'glass of bubbly'] },
+    { n: 'Prosecco', sub: 'Italian sparkling' },
+    { n: 'Cava', sub: 'Spanish sparkling' },
+    { n: 'Moët & Chandon', al: ['moet', 'moet chandon', 'moet and chandon', 'moet imperial', 'moet nectar'], sub: 'Champagne' },
+    { n: 'Veuve Clicquot', al: ['veuve', 'veuve cliquot'], sub: 'Champagne' },
+    { n: 'Dom Pérignon', al: ['dom perignon', 'dom p'], sub: 'Prestige Champagne', note: 'Expensive: present the label to the guest before opening.' },
+    { n: 'Ace of Spades', al: ['armand de brignac'], sub: 'Prestige Champagne', note: 'Expensive: present the bottle to the guest before opening.' },
+    { n: 'Belaire', al: ['luc belaire', 'belaire rose'], sub: 'French sparkling' },
+  ]);
+  add('Wine', { g: 'cordial', sub: 'Fortified wine', mix: [], gar: 'None' }, [
+    { n: 'Port', al: ['port wine', 'tawny port', 'ruby port'], serve: '75 ml in a small port/dessert wine glass, slightly below room temperature (tawny lightly chilled).' },
+    { n: 'Sherry', al: ['fino', 'amontillado', 'oloroso'], serve: '75 ml in a copita or small white glass; fino well chilled.' },
+  ]);
+
+  const BEER = { g: 'pint', serve: 'Draught: tilt the glass 45°, pour down the side, straighten at halfway for a 1–2 cm head. Bottle: serve chilled with a glass on the side or as asked.', mix: [], gar: 'None' };
+  add('Beer & Cider', Object.assign({ sub: 'Lager' }, BEER), [
+    { n: 'Beer', al: ['lager', 'pint of lager', 'pint of beer', 'draught beer', 'draft beer'] },
+    { n: 'Heineken', sub: 'Dutch lager' },
+    { n: 'Budweiser', al: ['bud'], sub: 'American lager' },
+    { n: 'Stella Artois', al: ['stella'], sub: 'Belgian lager', g: 'chalice', serve: 'Stella chalice: rinse glass, pour at 45°, straighten, skim the foam to two fingers.' },
+    { n: 'Peroni', sub: 'Italian lager', g: 'pilsner' },
+    { n: 'Birra Moretti', al: ['moretti'], sub: 'Italian lager (draught)' },
+    { n: 'Cruzcampo', al: ['cruz campo', 'cruz'], sub: 'Spanish lager (draught)' },
+    { n: 'Neck Oil', al: ['beavertown neck oil', 'beavertown'], sub: 'Session IPA (draught)' },
+    { n: 'Heineken Silver', sub: 'Lighter lager (draught)' },
+    { n: 'Inches Cider', al: ['inches'], sub: 'Apple cider (draught)', serve: 'Draught cider: pint glass, poured at 45\u00b0. Over ice only if the guest asks.' },
+    { n: 'Carlsberg', sub: 'Danish lager' },
+    { n: 'Corona', al: ['corona extra', 'coronita'], sub: 'Mexican lager', g: 'bottle', serve: 'Served in the bottle, ice cold, with a lime wedge pushed into the neck.', gar: 'Lime wedge in the neck' },
+    { n: 'Desperados', sub: 'Tequila-flavoured beer', g: 'bottle', serve: 'Ice-cold in the bottle.', gar: 'Lime wedge (optional)' },
+    { n: 'Star Lager', al: ['star', 'star beer', 'star radler'], sub: 'Nigerian lager', g: 'bottle', serve: 'Ice-cold in the bottle, glass on the side if asked.' },
+    { n: 'Gulder', sub: 'Nigerian lager', g: 'bottle', serve: 'Ice-cold in the bottle, glass on the side if asked.' },
+    { n: 'Trophy', sub: 'Nigerian lager', g: 'bottle', serve: 'Ice-cold in the bottle, glass on the side if asked.' },
+    { n: 'Hero', al: ['hero lager'], sub: 'Nigerian lager', g: 'bottle', serve: 'Ice-cold in the bottle, glass on the side if asked.' },
+    { n: 'Goldberg', sub: 'Nigerian lager', g: 'bottle', serve: 'Ice-cold in the bottle, glass on the side if asked.' },
+    { n: '33 Export', al: ['33'], sub: 'Lager', g: 'bottle', serve: 'Ice-cold in the bottle, glass on the side if asked.' },
+    { n: 'Tusker', sub: 'Kenyan lager', g: 'bottle', serve: 'Ice-cold in the bottle, glass on the side if asked.' },
+    { n: 'Guinness', al: ['guinness stout', 'guinness draught', 'guinness foreign extra', 'guinness fes', 'stout'], sub: 'Irish stout', g: 'tulip', serve: 'Draught: two-part pour. Fill 3/4 at 45°, let it settle about 2 minutes, then top up for a domed head. Bottle (Foreign Extra): serve chilled.' },
+    { n: 'IPA', al: ['india pale ale', 'pale ale', 'craft beer'], sub: 'Hoppy ale', g: 'tulip', serve: 'Tulip or nonic glass, poured with a 2-finger head, 4–7 °C.' },
+    { n: 'Wheat beer', al: ['hefeweizen', 'weissbier', 'erdinger', 'paulaner', 'blue moon', 'hoegaarden'], sub: 'Wheat beer', g: 'weizen', serve: 'Tall weizen glass: rinse cold, pour slowly at 45°, swirl the last bit of yeast in the bottle and add it.', gar: 'Orange slice (Blue Moon, Hoegaarden)' },
+    { n: 'Cider', al: ['strongbow', 'savanna', 'magners', 'kopparberg', 'somersby', 'bulmers'], sub: 'Cider', serve: 'Bottle over ice in a pint glass, or chilled in the bottle.', gar: 'Lime wedge (Savanna in the neck)' },
+    { n: 'Smirnoff Ice', sub: 'Ready-to-drink', g: 'bottle', serve: 'Ice-cold in the bottle.' },
+  ]);
+
+  add('Soft & Zero', { g: 'highball', serve: 'Highball over ice.', mix: [], gar: 'Lemon or lime slice' }, [
+    { n: 'Coca-Cola', al: ['coke', 'cola', 'pepsi'], sub: 'Soft drink' },
+    { n: 'Diet Coke', al: ['coke zero', 'diet cola', 'zero'], sub: 'Soft drink' },
+    { n: 'Sprite', al: ['7up', 'seven up', 'lemonade'], sub: 'Lemon-lime soda' },
+    { n: 'Fanta', al: ['orange soda'], sub: 'Soft drink', gar: 'Orange slice' },
+    { n: 'Tonic water', al: ['tonic', 'schweppes tonic'], sub: 'Mixer' },
+    { n: 'Soda water', al: ['soda', 'club soda'], sub: 'Mixer' },
+    { n: 'Ginger ale', al: ['canada dry'], sub: 'Mixer' },
+    { n: 'Ginger beer', sub: 'Mixer' },
+    { n: 'Red Bull', al: ['energy drink', 'monster', 'power horse'], sub: 'Energy drink', g: 'highball', serve: 'Chilled can with a glass of ice.', gar: 'None' },
+    { n: 'Water', al: ['still water', 'tap water', 'glass of water'], sub: 'Water', gar: 'Lemon slice if asked' },
+    { n: 'Sparkling water', al: ['sparkling', 'perrier', 'san pellegrino', 'fizzy water'], sub: 'Water', gar: 'Lemon slice' },
+    { n: 'Orange juice', al: ['oj'], sub: 'Juice', gar: 'Orange slice' },
+    { n: 'Pineapple juice', sub: 'Juice', gar: 'Pineapple wedge' },
+    { n: 'Cranberry juice', sub: 'Juice', gar: 'Lime wedge' },
+    { n: 'Malt drink', al: ['malta', 'malta guinness', 'maltina', 'amstel malta', 'malt'], sub: 'Non-alcoholic malt', g: 'bottle', serve: 'Well chilled, in the bottle or over ice in a highball.' },
+  ]);
+
+  // Modern classics and party drinks missing from the cocktail API, with full recipes
+  add('Cocktail', { g: 'highball', mix: [] }, [
+    { n: 'Aperol Spritz', al: ['spritz', 'aperol spritzer'], sub: 'Spritz', g: 'wine-white', method: 'Build', ing: [['Prosecco', '90 ml'], ['Aperol', '60 ml'], ['Soda water', '30 ml']], gar: 'Orange slice', steps: 'Fill a large wine glass with ice. Add prosecco, then Aperol, then a splash of soda. Stir once gently. Garnish with an orange slice.' },
+    { n: 'Hugo Spritz', al: ['hugo'], sub: 'Spritz', g: 'wine-white', method: 'Build', ing: [['Prosecco', '120 ml'], ['St-Germain / elderflower syrup', '20 ml'], ['Soda water', 'Splash'], ['Mint', '6 leaves'], ['Lime', '2 wedges']], gar: 'Mint sprig, lime wheel', steps: 'Clap the mint and drop it in a wine glass with ice and lime. Add elderflower, prosecco and a splash of soda. Stir gently.' },
+    { n: 'Jägerbomb', al: ['jagerbomb', 'jager bomb', 'jaegerbomb'], sub: 'Bomb shot', g: 'shot', method: 'Drop', ing: [['Jägermeister', '25 ml'], ['Red Bull', '125 ml']], gar: 'None', steps: 'Pour half a can of Red Bull into a rocks or highball glass. Fill a shot glass with ice-cold Jägermeister. Guest drops the shot in and drinks it straight away.' },
+    { n: 'Chapman', al: ['chapman drink', 'nigerian chapman'], sub: 'Nigerian party mocktail (can be spiked)', g: 'collins', method: 'Build', ing: [['Fanta', '100 ml'], ['Sprite', '100 ml'], ['Grenadine or Ribena', '15 ml'], ['Angostura bitters', '3–4 dashes'], ['Lemon/lime juice', '10 ml']], gar: 'Cucumber slices, orange & lemon slices', steps: 'Fill a tall glass with ice. Add the grenadine, bitters and juice, then the Fanta and Sprite. Stir gently, garnish with cucumber and citrus slices. Add 25 ml vodka or gin if the guest wants it spiked.' },
+    { n: 'Sex on the Beach', al: ['sex on beach', 'sotb'], sub: 'Party highball', g: 'highball', method: 'Build', ing: [['Vodka', '40 ml'], ['Peach schnapps', '20 ml'], ['Orange juice', '40 ml'], ['Cranberry juice', '40 ml']], gar: 'Orange slice, cherry', steps: 'Fill a highball with ice. Add vodka and peach schnapps, then the orange juice, then the cranberry on top for a sunset layer.' },
+    { n: 'Bloody Mary', al: ['bloody', 'virgin mary'], sub: 'Savoury brunch cocktail', g: 'highball', method: 'Roll', ing: [['Vodka', '50 ml'], ['Tomato juice', '120 ml'], ['Lemon juice', '15 ml'], ['Worcestershire sauce', '4 dashes'], ['Tabasco', '2 dashes'], ['Salt & black pepper', 'Pinch']], gar: 'Celery stick, lemon wedge', steps: 'Add everything to a shaker with ice and roll it gently between two tins (don’t shake hard). Strain into an ice-filled highball. Virgin Mary: leave out the vodka.' },
+    { n: 'Amaretto Sour', sub: 'Sour', g: 'rocks', method: 'Shake', ing: [['Amaretto', '50 ml'], ['Lemon juice', '25 ml'], ['Sugar syrup', '10 ml'], ['Egg white (optional)', '15 ml']], gar: 'Cherry, lemon slice', steps: 'Dry-shake without ice if using egg white, then shake hard with ice. Strain into a rocks glass over fresh ice.' },
+    { n: 'Hurricane', sub: 'Tiki', g: 'hurricane', method: 'Shake', ing: [['Light rum', '50 ml'], ['Dark rum', '50 ml'], ['Passion fruit juice', '50 ml'], ['Orange juice', '30 ml'], ['Lime juice', '15 ml'], ['Grenadine', '10 ml'], ['Sugar syrup', '10 ml']], gar: 'Orange slice, cherry', steps: 'Shake everything with ice and strain into a hurricane glass filled with ice.' },
+    { n: 'Paper Plane', sub: 'Modern classic', g: 'coupe', method: 'Shake', ing: [['Bourbon', '22.5 ml'], ['Aperol', '22.5 ml'], ['Amaro Nonino', '22.5 ml'], ['Lemon juice', '22.5 ml']], gar: 'None (or a tiny paper plane)', steps: 'Shake equal parts with ice and double-strain into a chilled coupe.' },
+    { n: 'Gin and Tonic', al: ['g&t', 'g and t', 'gin & tonic', 'g n t', 'gnt', 'gin n tonic'], sub: 'Highball', g: 'balloon', method: 'Build', ing: [['Gin', '50 ml'], ['Tonic water', '150 ml']], gar: 'Lime wedge (cucumber for Hendrick’s)', steps: 'Fill a balloon glass or highball right to the top with ice. Add gin, then pour the tonic gently down a bar spoon to keep the bubbles. One gentle stir. Garnish.' },
+    { n: 'Vodka Red Bull', al: ['vodka redbull', 'vodka and red bull', 'vodka bull'], sub: 'Highball', g: 'highball', method: 'Build', ing: [['Vodka', '50 ml'], ['Red Bull', '1 can (250 ml)']], gar: 'None', steps: 'Fill a highball with ice, add vodka, top with Red Bull. Hand over the rest of the can.' },
+    { n: 'Vodka Cranberry', al: ['cape cod', 'cape codder', 'vodka cran'], sub: 'Highball', g: 'highball', method: 'Build', ing: [['Vodka', '50 ml'], ['Cranberry juice', '150 ml']], gar: 'Lime wedge', steps: 'Build over ice in a highball, squeeze the lime and drop it in.' },
+    { n: 'Rum Punch (Caribbean)', al: ['caribbean rum punch'], sub: 'Punch', g: 'hurricane', method: 'Shake', ing: [['Dark or gold rum', '50 ml'], ['Pineapple juice', '60 ml'], ['Orange juice', '60 ml'], ['Lime juice', '15 ml'], ['Grenadine', '10 ml'], ['Angostura bitters', '2 dashes']], gar: 'Orange slice, cherry, grated nutmeg', steps: 'Shake with ice, pour into an ice-filled glass, dust with nutmeg.' },
+  ]);
+  add('Cocktail', { g: 'highball', mix: [], gar: 'As per your bar\u2019s spec', serve: 'House cocktail: make it exactly as your bar\u2019s spec sheet says. Ask a colleague if you haven\u2019t made it before.', iceOverride: 'Check your bar\u2019s spec sheet.' }, [
+    { n: 'Black Raspberry Mojito', al: ['raspberry mojito', 'black raspberry'], sub: 'House cocktail' },
+    { n: 'Blueberry Amaretto Mojito', al: ['blueberry am moj', 'blueberry mojito', 'blueberry amaretto'], sub: 'House cocktail' },
+    { n: 'Lady Scarlett', al: ['lady scarlet'], sub: 'House cocktail', g: 'coupe' },
+    { n: 'Autumn Kiss', sub: 'House cocktail', g: 'coupe' },
+  ]);
+  add('Coffee & Hot', { g: 'mug', mix: [], gar: 'None', iceOverride: 'Hot. No ice.' }, [
+    { n: 'Espresso', al: ['single espresso', 'double espresso'], sub: 'Coffee', serve: 'Single shot (about 25–30 ml) in a warmed espresso cup with saucer and spoon.' },
+    { n: 'Latte', al: ['caffe latte', 'latte macchiato'], sub: 'Coffee', serve: 'Espresso topped with steamed milk and a thin layer of foam, in a tall glass or latte cup.' },
+    { n: 'Cappuccino', al: ['capuccino', 'cappucino'], sub: 'Coffee', serve: 'Espresso with equal parts steamed milk and thick foam. Cocoa dusting if asked.' },
+    { n: 'Americano', al: ['cafe americano', 'black coffee', 'filter coffee'], sub: 'Coffee', serve: 'Espresso topped with hot water. Offer milk on the side.' },
+    { n: 'Flat White', sub: 'Coffee', serve: 'Double espresso with silky steamed milk, very thin foam, in a small cup.' },
+    { n: 'Tea', al: ['cup of tea', 'english breakfast', 'builders tea'], sub: 'Hot drink', serve: 'Pot or cup with the tea bag, milk and sugar on the side.' },
+    { n: 'Hot chocolate', al: ['hot choc'], sub: 'Hot drink', serve: 'Steamed milk with chocolate, cream and marshmallows if offered.' },
+  ]);
+  return out;
+})();
+
+</script>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
+const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+
+/* ---------- Glassware ---------- */
+const GLASS = {
+  martini:{name:'Martini / cocktail glass', use:'Martini, Cosmopolitan, Espresso Martini, any drink served "up".', ice:'No ice in the glass. Chill it with ice water first.', o:'M6 8 L42 8 L24 30 Z M24 30 V54 M14 56 H34', l:'M11 12 H37 L24 27 Z'},
+  coupe:{name:'Coupe', use:'Daiquiri, Paper Plane, sours served up, Champagne cocktails.', ice:'No ice. Chill the glass first.', o:'M6 12 Q6 30 24 30 Q42 30 42 12 Z M24 30 V54 M14 56 H34', l:'M9 16 Q10 27 24 27 Q38 27 39 16 Z'},
+  nicknora:{name:'Nick & Nora', use:'Stirred drinks served up: Martinez, Manhattan, Last Word.', ice:'No ice. Chill the glass first.', o:'M13 8 Q12 30 24 31 Q36 30 35 8 Z M24 31 V54 M15 56 H33', l:'M14.5 15 Q14.5 28 24 29 Q33.5 28 33.5 15 Z'},
+  margarita:{name:'Margarita glass', use:'Margaritas, frozen drinks.', ice:'Frozen: blended ice. Up: no ice. Salt the rim if asked.', o:'M4 8 H44 Q42 18 31 20 Q26 21 26 27 V30 Q26 33 30 34 H18 Q22 33 22 30 V27 Q22 21 17 20 Q6 18 4 8 Z M24 34 V54 M14 56 H34', l:'M8 11 H40 Q37 17 30 18 H18 Q11 17 8 11 Z'},
+  highball:{name:'Highball', use:'Spirit + mixer (rum & coke, vodka soda), Mojito, Long Island, juices and sodas.', ice:'Fill to the top with ice.', o:'M12 6 H36 V58 H12 Z', l:'M13.5 18 H34.5 V56.5 H13.5 Z'},
+  collins:{name:'Collins', use:'Tom Collins, fizzes, tall party drinks. A taller, thinner highball.', ice:'Fill to the top with ice.', o:'M15 3 H33 V60 H15 Z', l:'M16.5 14 H31.5 V58.5 H16.5 Z'},
+  rocks:{name:'Rocks / old fashioned', use:'Spirits neat or on the rocks, Old Fashioned, Negroni, Baileys, sours over ice.', ice:'Fresh ice, or one large cube. None if neat.', o:'M8 26 H40 L38 58 H10 Z', l:'M9.6 37 H38.4 L37.1 56.5 H10.9 Z'},
+  glencairn:{name:'Glencairn (whisky nosing glass)', use:'Whisky served neat for tasting.', ice:'No ice. Offer water on the side.', o:'M18 8 H30 Q30 14 33 22 Q37 32 30 38 H18 Q11 32 15 22 Q18 14 18 8 Z M21 38 H27 V44 H32 V48 H16 V44 H21 Z', l:'M15.2 28 H32.8 Q33.5 34 29.5 36.5 H18.5 Q14.5 34 15.2 28 Z'},
+  shot:{name:'Shot glass', use:'Shots: tequila, Jägermeister, Fireball, layered shots. Single 25 ml, double 50 ml.', ice:'No ice. Keep the bottle chilled.', o:'M15 30 H33 L31 58 H17 Z', l:'M15.9 38 H32.1 L30.8 56.5 H17.2 Z'},
+  sour:{name:'Sour glass', use:'Whiskey Sour and other sours served up.', ice:'No ice, or serve the sour in a rocks glass over ice.', o:'M12 14 H36 Q36 34 24 34 Q12 34 12 14 Z M24 34 V54 M15 56 H33', l:'M13.5 20 H34.5 Q34 31.5 24 32 Q14 31.5 13.5 20 Z'},
+  balloon:{name:'Balloon / copa', use:'Gin & tonic, spritzes, red wine.', ice:'Fill generously with ice for G&T.', o:'M9 6 H39 Q44 30 24 34 Q4 30 9 6 Z M24 34 V55 M14 57 H34', l:'M8.6 17 H39.4 Q40.5 30 24 32 Q7.5 30 8.6 17 Z'},
+  'wine-red':{name:'Red wine glass', use:'Red wine (150 ml pour, glass about 1/3 full).', ice:'No ice. Hold by the stem.', o:'M10 6 H38 Q42 30 24 34 Q6 30 10 6 Z M24 34 V55 M14 57 H34', l:'M9.4 21 H38.6 Q38.5 30 24 32 Q9.5 30 9.4 21 Z'},
+  'wine-white':{name:'White wine glass', use:'White and rosé wine, Aperol Spritz.', ice:'No ice for wine (spritz: full of ice). Hold by the stem.', o:'M14 4 H34 Q37 28 24 33 Q11 28 14 4 Z M24 33 V55 M15 57 H33', l:'M13.7 16 H34.3 Q35 27 24 31 Q13 27 13.7 16 Z'},
+  flute:{name:'Champagne flute', use:'Champagne, prosecco, Mimosa, Bellini, French 75.', ice:'No ice. Pour slowly, tilted.', o:'M18 4 H30 Q32 30 24 36 Q16 30 18 4 Z M24 36 V56 M16 58 H32', l:'M18.5 11 H29.5 Q30.8 28.5 24 33.8 Q17.2 28.5 18.5 11 Z'},
+  snifter:{name:'Brandy snifter', use:'Cognac, brandy, aged rum or tequila neat.', ice:'No ice. Let the guest warm it by hand.', o:'M16 10 H32 Q44 26 34 37 Q24 43 14 37 Q4 26 16 10 Z M24 41 V54 M15 56 H33', l:'M9.4 28 H38.6 Q38 33 33 36 Q24 40.5 15 36 Q10 33 9.4 28 Z'},
+  cordial:{name:'Cordial / small dessert glass', use:'Port, sherry, limoncello, liqueurs neat.', ice:'No ice. Chill limoncello.', o:'M17 14 H31 L28 30 H20 Z M24 30 V52 M17 54 H31', l:'M17.9 19 H30.1 L27.6 28.5 H20.4 Z'},
+  pousse:{name:'Pousse-café', use:'Layered shooters and dessert liqueurs.', ice:'No ice. Layer slowly over a bar spoon.', o:'M19 6 H29 L27 34 H21 Z M24 34 V54 M17 56 H31', l:'M19.6 14 H28.4 L26.8 32.5 H21.2 Z'},
+  hurricane:{name:'Hurricane', use:'Hurricane, Piña Colada, tiki and tropical drinks.', ice:'Fill with ice (or blended).', o:'M16 4 Q10 14 14 24 Q18 32 14 40 Q12 46 18 48 H30 Q36 46 34 40 Q30 32 34 24 Q38 14 32 4 Z M24 48 V56 M16 58 H32', l:'M13.5 18 H34.5 Q35 22 33 25 Q29 32 33 40 Q34.5 45 29.5 46.5 H18.5 Q13.5 45 15 40 Q19 32 15 25 Q13 22 13.5 18 Z'},
+  mug:{name:'Coffee mug', use:'Hot drinks, hot toddy, spiked coffee and cocoa.', ice:'Hot. No ice. Warm the mug first.', o:'M9 16 H33 V56 H9 Z M33 24 Q43 24 43 35 Q43 46 33 46', l:'M10.5 22 H31.5 V54.5 H10.5 Z'},
+  irish:{name:'Irish coffee glass', use:'Irish Coffee and hot cocktails.', ice:'Hot. Warm the glass with hot water first.', o:'M13 8 H35 L32 38 H16 Z M35 14 Q42 16 40 26 Q38 32 33 31 M24 38 V52 M16 54 H32', l:'M14.2 16 H33.8 L31.5 36.5 H16.5 Z'},
+  copper:{name:'Copper mug', use:'Moscow Mule and other mules.', ice:'Fill with ice.', o:'M10 14 H34 L33 58 H11 Z M34 22 Q43 22 43 33 Q43 44 33.5 44', l:'M11.2 22 H32.8 L32 56.5 H12 Z', tint:'#B86B3A'},
+  mason:{name:'Mason jar', use:'Rustic tall drinks and punches.', ice:'Fill with ice.', o:'M13 6 H35 V11 Q38 13 38 18 V56 Q38 60 34 60 H14 Q10 60 10 56 V18 Q10 13 13 11 Z M13 11 H35', l:'M11.5 22 H36.5 V55.5 Q36.5 58.5 33.5 58.5 H14.5 Q11.5 58.5 11.5 55.5 Z'},
+  pint:{name:'Pint glass', use:'Draught lager, ale, cider over ice.', ice:'No ice for beer. Cider: over ice if asked.', o:'M10 4 H38 L34 60 H14 Z', l:'M11.2 12 H36.8 L33.1 58.5 H14.9 Z', beer:1},
+  tulip:{name:'Tulip pint (stout / ale)', use:'Guinness, stouts, IPAs and craft ales.', ice:'No ice. Guinness: two-part pour.', o:'M12 4 Q9 16 13 26 Q16 34 15 44 L16 60 H32 L33 44 Q32 34 35 26 Q39 16 36 4 Z', l:'M11 12 H37 Q37.5 18 34.5 26 Q31 34 32 44 L31 58.5 H17 L16 44 Q17 34 13.5 26 Q10.5 18 11 12 Z', beer:2},
+  pilsner:{name:'Pilsner glass', use:'Pilsners and light lagers (Peroni).', ice:'No ice.', o:'M12 4 H36 L29 54 H19 Z M17 54 H31 V58 H17 Z', l:'M13 12 H35 L28.5 52.5 H19.5 Z', beer:1},
+  weizen:{name:'Weizen glass', use:'Wheat beers: Hoegaarden, Blue Moon, Erdinger.', ice:'No ice. Rinse the glass cold.', o:'M16 4 Q12 14 17 26 Q20 36 18 50 L19 60 H29 L30 50 Q28 36 31 26 Q36 14 32 4 Z', l:'M14.8 12 H33.2 Q32.5 18 29.5 26 Q26.5 36 28.5 50 L27.8 58.5 H20.2 L19.5 50 Q21.5 36 18.5 26 Q15.5 18 14.8 12 Z', beer:1},
+  chalice:{name:'Chalice', use:'Stella Artois, Belgian beers.', ice:'No ice.', o:'M8 6 H40 Q40 30 24 32 Q8 30 8 6 Z M24 32 V50 M14 52 H34 V56 H14 Z', l:'M8.4 14 H39.6 Q38.5 28.5 24 30 Q9.5 28.5 8.4 14 Z', beer:1},
+  beermug:{name:'Beer mug / stein', use:'Lagers and draught beer.', ice:'No ice.', o:'M8 10 H34 V58 H8 Z M34 18 H42 V48 H34', l:'M9.5 18 H32.5 V56.5 H9.5 Z', beer:1},
+  bottle:{name:'In the bottle', use:'Bottled beers (Corona, Star, Gulder), RTDs, malt drinks.', ice:'Ice cold. Offer a glass on the side.', o:'M20 4 H28 V16 Q34 21 34 28 V60 H14 V28 Q14 21 20 16 Z M20 8 H28', l:'M15.5 30 H32.5 V58.5 H15.5 Z', beer:1},
+  punch:{name:'Punch bowl', use:'Party punches, served with a ladle into small cups.', ice:'One big ice block keeps it cold without watering it down.', o:'M4 20 H44 Q42 44 24 46 Q6 44 4 20 Z M18 46 H30 V52 H18 Z', l:'M5.6 26 H42.4 Q40 42.5 24 44 Q8 42.5 5.6 26 Z'},
+  pitcher:{name:'Pitcher', use:'Sharing jugs: sangria, punch, beer.', ice:'Ice in the pitcher, glasses on the side.', o:'M12 8 H32 L38 4 L36 14 V58 H12 Z M36 20 Q44 22 44 32 Q44 42 36 44', l:'M13.5 20 H34.5 V56.5 H13.5 Z'}
+};
+const GLASS_ORDER = ['highball','collins','rocks','glencairn','shot','martini','coupe','nicknora','margarita','sour','balloon','wine-red','wine-white','flute','snifter','cordial','pousse','hurricane','copper','mason','mug','irish','pint','tulip','pilsner','weizen','chalice','beermug','bottle','punch','pitcher'];
+function glassKey(name, drinkName){
+  const n = norm(name); const d = norm(drinkName);
+  if (/\bmule\b/.test(d)) return 'copper';
+  if (/margarita/.test(d) && !/frozen/.test(n)) return 'margarita';
+  const map = [['nick and nora','nicknora'],['coupe','margarita'],['margarita','margarita'],['martini','martini'],['cocktail','martini'],['highball','highball'],['collins','collins'],['old fashioned','rocks'],['whiskey glass','rocks'],['whiskey sour','sour'],['shot','shot'],['irish coffee','irish'],['coffee','mug'],['punch','punch'],['hurricane','hurricane'],['pitcher','pitcher'],['champagne','flute'],['flute','flute'],['beer mug','beermug'],['white wine','wine-white'],['wine','wine-red'],['pilsner','pilsner'],['pint','pint'],['beer','pint'],['balloon','balloon'],['snifter','snifter'],['brandy','snifter'],['mason','mason'],['jar','mason'],['cordial','cordial'],['copper','copper'],['pousse','pousse']];
+  if (n === 'coupe glass') return 'coupe';
+  for (const [k,v] of map) if (n.includes(k)) return v;
+  return GLASS[n] ? n : 'highball';
+}
+function liquidColor(key, grp, name){
+  const n = norm(name);
+  if (key === 'wine-red' && !/white|rose|aperol|spritz|hugo/.test(n)) return '#7B1E2E';
+  if (/rose/.test(n)) return '#E79AA4';
+  if (key === 'tulip' && /guinness|stout/.test(n)) return '#2A1A12';
+  if (/aperol|campari|negroni|spritz/.test(n)) return '#E8662A';
+  if (/blue/.test(n)) return '#3A86D9';
+  if (key === 'wine-white' || key === 'flute') return '#E6D27A';
+  if (GLASS[key] && GLASS[key].beer) return '#E0A733';
+  if (grp === 'Soft & Zero' && /cola|coke/.test(n)) return '#3B2116';
+  if (/coffee|espresso|kahlua|russian/.test(n)) return '#4A2C1C';
+  return 'var(--liquid)';
+}
+function glassSVG(key, liquid){
+  const g = GLASS[key] || GLASS.highball;
+  const stroke = g.tint || 'var(--glass)';
+  return '<svg viewBox="0 0 48 64" aria-hidden="true"><path d="'+g.l+'" fill="'+(liquid||'var(--liquid)')+'" opacity=".78"/><path d="'+g.o+'" fill="none" stroke="'+stroke+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+
+function gPhoto(key){ const p = S.gphotos[key]; return p && /^data:image\//.test(p.img||'') ? p.img : ''; }
+function bottleFor(d){ if (!d) return ''; const b = S.bottles['CAT:'+(d.bottleOf || d.n)] || (d.src==='claude' ? S.bottles[d.n] : ''); return /^data:image\//.test(b||'') ? b : ''; }
+function ingPic(name){ const k = S.bottles[name] ? name : 'CAT:'+name; const b = S.bottles[k]; return /^data:image\//.test(b||'') ? '<img class="ib" src="'+esc(b)+'" alt="'+esc(name)+'" loading="lazy" data-zoom="b" data-key="'+esc(k)+'" data-cap="'+esc(name)+'">' : '<span class="ib"></span>'; }
+function mainPic(d, cls){
+  if (d.img) return '<img src="'+esc(d.img)+'" alt="'+esc(d.n)+'" loading="lazy"'+(d.src==='api'?' data-zoom="d" data-key="'+esc(d.n)+'"':' data-zoom="t"')+' data-cap="'+esc(d.n)+'">';
+  const b = bottleFor(d); if (b){ const k = S.bottles['CAT:'+(d.bottleOf||d.n)] ? 'CAT:'+(d.bottleOf||d.n) : d.n; return '<img class="bottle" src="'+esc(b)+'" alt="'+esc(d.n)+' bottle" loading="lazy" data-zoom="b" data-key="'+esc(k)+'" data-cap="'+esc(d.bottleOf||d.n)+'">'; }
+  return glassPic(d.g, d.grp, d.n, cls);
+}
+function glassPic(key, grp, name, cls){ const p = gPhoto(key); const gn = (GLASS[key]||{}).name||'Glass'; return p ? '<img'+(cls?' class="'+cls+'"':'')+' src="'+esc(p)+'" alt="'+esc(gn)+'" loading="lazy" data-zoom="g" data-key="'+esc(key)+'" data-cap="'+esc(gn)+'">' : glassSVG(key, liquidColor(key, grp, name)); }
+
+/* ---------- Drink data ---------- */
+const SPIRIT_GRPS = new Set(['Rum','Whisky','Vodka','Gin','Tequila','Cognac & Brandy','Liqueur']);
+const GROUPS = ['Cocktail','Shot','Rum','Whisky','Vodka','Gin','Tequila','Cognac & Brandy','Liqueur','Wine','Champagne & Sparkling','Beer & Cider','Coffee & Hot','Punch','Soft & Zero'];
+const S = { bottles:{}, gphotos:{}, drinks:[], keyMap:new Map(), keys:[], ready:false, orders:store.get('bb.orders', null), counter:store.get('bb.counter', 0), sample:null, dict:null };
+
+function baseSpirit(ing){
+  for (const [i] of ing){ const n = norm(i);
+    if (/rum|cachaca/.test(n)) return 'Rum base'; if (/vodka/.test(n)) return 'Vodka base'; if (/\bgin\b|sloe/.test(n)) return 'Gin base';
+    if (/tequila|mezcal/.test(n)) return 'Tequila base'; if (/whisk|bourbon|scotch|rye/.test(n)) return 'Whisky base'; if (/brandy|cognac/.test(n)) return 'Brandy base';
+    if (/champagne|prosecco/.test(n)) return 'Sparkling base'; if (/wine/.test(n)) return 'Wine base'; }
+  return '';
+}
+function methodOf(t){ t = (t||'').toLowerCase();
+  if (/blend/.test(t)) return 'Blend'; if (/shake|shaker/.test(t)) return 'Shake'; if (/layer|float/.test(t)) return 'Layer'; if (/muddle/.test(t)) return 'Muddle & build'; if (/stir/.test(t)) return 'Stir'; return 'Build'; }
+function fromApi(r){
+  const map = {'Shot':'Shot','Beer':'Beer & Cider','Coffee / Tea':'Coffee & Hot','Cocoa':'Coffee & Hot','Punch / Party Drink':'Punch','Soft Drink':'Soft & Zero','Shake':'Soft & Zero'};
+  const grp = map[r.c] || 'Cocktail';
+  const gm = /garnish(?:ed)?(?: it)? with ([^.;]+)/i.exec(r.i||'');
+  const g = glassKey(r.g, r.n);
+  return { src:'api', n:r.n, grp, sub:r.c, alc:r.a, iba:r.iba, base:baseSpirit(r.ing), g, gname:r.g, ing:r.ing, steps:r.i, method:methodOf(r.i), gar: gm ? gm[1].trim() : '', img: /^data:image\//.test(r.img||'') ? r.img : '' };
+}
+function fromCat(c){
+  return Object.assign({ src:'cat', alc: c.grp === 'Soft & Zero' ? 'Non alcoholic' : 'Alcoholic' }, c, { method: c.method || (c.ing ? 'Build' : 'Pour') });
+}
+function addKey(k, d, override){ k = norm(k); if (!k || (k.length < 3 && !/^\d+$/.test(k))) return; if (!S.keyMap.has(k) || override) S.keyMap.set(k, d); }
+function buildIndex(apiRows){
+  S.drinks = apiRows.map(fromApi);
+  (window.BAR_CATALOG||[]).forEach(c => S.drinks.push(fromCat(c)));
+  const extra = [['Grapefruit soda',['grapefruit','grapefruit juice','ting','squirt']],['Apple juice',['apple']],['Lime cordial',['lime','roses lime']],['Bitter lemon',[]]];
+  extra.forEach(([n,al]) => S.drinks.push(fromCat({grp:'Soft & Zero', n, al, sub:'Mixer', g:'highball', serve:'Highball over ice.', mix:[], gar:''})));
+  const pine = S.drinks.find(d=>d.n==='Pineapple juice'); if (pine) pine.al = ['pineapple'];
+  const cran = S.drinks.find(d=>d.n==='Cranberry juice'); if (cran) cran.al = ['cranberry','cran'];
+  const ging = S.drinks.find(d=>d.n==='Ginger ale'); if (ging) ging.al = (ging.al||[]).concat(['ginger']);
+  const oj = S.drinks.find(d=>d.n==='Orange juice'); if (oj) oj.al = ['oj','orange'];
+  const champ = S.drinks.find(d=>d.n==='Champagne'); if (champ) champ.al = (champ.al||[]).concat(['sparkling wine']);
+  S.drinks.forEach(d => { if (d.src==='api') addKey(d.n, d); });
+  S.drinks.forEach(d => { if (d.src==='cat'){ addKey(d.n, d, true); (d.al||[]).forEach(a => addKey(a, d, true)); } });
+  const SLANG = {'Margarita':['marg','margs','margarita on the rocks'],'Long Island Iced Tea':['long island','lit','long islands'],'Cosmopolitan':['cosmo','cosmos'],'Pina Colada':['colada','pina coladas'],'Espresso Martini':['espresso tini','espressotini','coffee martini'],'Pornstar Martini':['pornstar','passion fruit martini','passionfruit martini'],'Old Fashioned':['old fashion','oldfashioned'],'Whiskey Sour':['whisky sour'],'Tequila Sunrise':['sunrise'],'Dark and Stormy':['dark n stormy','dark stormy'],'Moscow Mule':['mule','vodka mule'],'Daiquiri':['daq','daiquiris'],'Caipirinha':['caipi'],'White Russian':['russian'],'Mojito':['virgin mojito'],'Dry Martini':['martini dry'],'Irish Coffee':['irish coffees']};
+  Object.entries(SLANG).forEach(([n,al]) => { const d = S.drinks.find(x=>x.src==='api' && x.n===n); if (d){ d.al = al; al.forEach(a=>addKey(a,d)); } });
+  S.keys = [...S.keyMap.keys()].sort((a,b)=>b.length-a.length);
+  S.ready = true;
+}
+
+/* ---------- Fuzzy ---------- */
+function grams(s){ s = ' '+s+' '; const g = new Map(); for (let i=0;i<s.length-1;i++){ const k = s.slice(i,i+2); g.set(k,(g.get(k)||0)+1); } return g; }
+function dice(a,b){ if (!a||!b) return 0; if (a===b) return 1; const A = grams(a), B = grams(b); let inter = 0, ta = 0, tb = 0; A.forEach((v,k)=>{ ta+=v; if (B.has(k)) inter += Math.min(v,B.get(k)); }); B.forEach(v=>tb+=v); return 2*inter/(ta+tb); }
+function fuzzy(q, limit){
+  q = norm(q); if (!q) return [];
+  const seen = new Map();
+  for (const k of S.keys){ let s = dice(q,k); if (k.startsWith(q) && q.length>=4) s = Math.max(s, .8); const d = S.keyMap.get(k); if (!seen.has(d) || seen.get(d).s < s) seen.set(d,{d,s}); }
+  return [...seen.values()].sort((a,b)=>b.s-a.s).slice(0, limit||5);
+}
+
+/* ---------- Order parsing ---------- */
+const NUM = {a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,couple:2,pair:2,another:1,dozen:12};
+const MIXER_GAR = {'Coca-Cola':'Lime wedge','Diet Coke':'Lime wedge','Sprite':'Lemon slice','Tonic water':'Lime wedge','Soda water':'Lime wedge','Ginger ale':'Lemon or lime wedge','Ginger beer':'Lime wedge','Cranberry juice':'Lime wedge','Orange juice':'Orange slice','Pineapple juice':'Pineapple wedge','Red Bull':'None','Grapefruit soda':'Lime wedge, salt rim optional','Apple juice':'Apple slice','Fanta':'Orange slice','Water':'None','Sparkling water':'Lemon slice','Lime cordial':'Lime wheel','Bitter lemon':'Lemon slice'};
+const KNOWN_MIX = [[/rum/, /cola|coke/, 'Rum & coke with lime is a Cuba Libre.'],[/vodka/, /orange/, 'Vodka & orange juice is a Screwdriver.'],[/tequila/, /grapefruit/, 'Tequila & grapefruit soda is a Paloma.'],[/dark rum|kraken|myers|gosling/, /ginger beer/, 'Dark rum & ginger beer with lime is a Dark ’n’ Stormy.'],[/vodka/, /ginger beer/, 'Vodka, ginger beer & lime in a copper mug is a Moscow Mule.'],[/vodka/, /cranberry/, 'Vodka & cranberry is a Cape Codder.'],[/whisk|jameson|scotch|bourbon/, /ginger ale|soda/, 'Whisky & ginger ale or soda is a Whisky Highball.'],[/jagermeister/, /red bull/, 'Served as a drop shot this is a Jägerbomb.']];
+const MODS = [[/\bneat\b|\bstraight\b(?! up)/,'neat'],[/\bon the rocks\b|\brocks\b|\bwith ice\b|\bover ice\b/,'rocks'],[/\bno ice\b|\bwithout ice\b/,'no ice'],[/\bdouble\b|\blarge\b(?= (shot|measure))/,'double'],[/\bsingle\b/,'single'],[/\bshots?\b/,'shot'],[/\bfrozen\b/,'frozen'],[/\bvirgin\b|\bmocktail\b|\bno alcohol\b|\balcohol free\b/,'virgin'],[/\bdirty\b/,'dirty'],[/\bextra dry\b|\bdry\b/,'dry'],[/\bstraight up\b|\bup\b(?! to)/,'up'],[/\btwist\b/,'twist'],[/\bbottles?\b/,'bottle'],[/\blarge\b(?! (shot|measure))|\b250\b/,'large glass'],[/\bsmall\b|\b125\b/,'small glass'],[/\bextra lime\b/,'extra lime'],[/\bno garnish\b/,'no garnish'],[/\bsalt\b/,'salt rim'],[/\bno sugar\b|\bskinny\b|\bsugar free\b/,'no sugar'],[/\bslimline\b|\bdiet\b/,'diet mixer'],[/\bwarm\b|\bhot\b/,'hot'],[/\bshaken\b/,'shaken'],[/\bstirred\b/,'stirred'],[/\bhalf\b/,'half']];
+function qtyBefore(txt){
+  const m = /(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|couple|pair|another|dozen)\s*(?:x\s*)?(?:of\s+)?(?:(?:half|pt|more|round|rounds|glass|glasses|bottle|bottles|shot|shots|pint|pints|can|cans|double|doubles|single|singles|large|small|big|cold|ice cold|nice|tall|of|the)\s+)*$/.exec(txt.trim()+' ');
+  if (!m) return null; const v = /^\d+$/.test(m[1]) ? parseInt(m[1],10) : NUM[m[1]]; return v && v < 100 ? v : null;
+}
+function qtyAfter(txt){ const m = /^\s*(?:x\s*(\d+)|(\d+)\s*x\b|times (\d+))/.exec(txt); return m ? parseInt(m[1]||m[2]||m[3],10) : null; }
+function modsIn(txt){ const out = []; MODS.forEach(([re,v]) => { if (re.test(txt) && !out.includes(v)) out.push(v); }); return out; }
+const FILLER = new Set('please can could i we us get have want like would give me the a an of glass glasses for my our friend friends and with some cup one two three four five six seven eight nine ten x round another more also just make it get us lets let s yes hi hello hey thanks thank you bottle bottles pint pints shot shots double single large small nice cold ice drink drinks order to go on rocks neat that this he she they wants will take ill id be up dry dirty extra no without frozen virgin twist please'.split(' '));
+
+function splitSegments(text){ return text.split(/[,;\n]+|\.\s+|\bplus\b|\balso\b|\bthen\b|\bas well as\b|\bfollowed by\b/i).map(s=>s.trim()).filter(Boolean); }
+function lev(a,b){ if (Math.abs(a.length-b.length)>2) return 9; const m=[...Array(b.length+1).keys()]; for (let i=1;i<=a.length;i++){ let p=m[0]; m[0]=i; for (let j=1;j<=b.length;j++){ const t=m[j]; m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } } return m[b.length]; }
+let VOCAB = null;
+function correct(t){
+  if (!VOCAB){ VOCAB = new Set(); S.keys.forEach(k => k.split(' ').forEach(w => VOCAB.add(w))); }
+  return t.split(' ').map(w => {
+    if (w.length < 4 || VOCAB.has(w) || FILLER.has(w) || /\d/.test(w)) return w;
+    const sing = w.replace(/e?s$/,''); if (VOCAB.has(sing)) return w;
+    const lim = w.length >= 7 ? 2 : 1; let best = null, bd = 9;
+    VOCAB.forEach(v => { if (v.length < 4) return; const d = lev(w, v); if (d < bd){ bd = d; best = v; } });
+    return bd <= lim ? best : w;
+  }).join(' ');
+}
+function scanSegment(seg){
+  seg = correct(norm(seg));
+  let t = ' '+seg+' ';
+  const found = [];
+  for (const k of S.keys){
+    if (k.length > t.length) continue;
+    const re = new RegExp('(^|\\s)'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:s|es)?(?=\\s)','g');
+    let m; while ((m = re.exec(t))){ const start = m.index + m[1].length, end = re.lastIndex; found.push({start,end,key:k,d:S.keyMap.get(k)}); t = t.slice(0,start)+' '.repeat(end-start)+t.slice(end); re.lastIndex = end; }
+  }
+  found.sort((a,b)=>a.start-b.start);
+  return { found, rest:t, text:' '+norm(seg)+' ' };
+}
+function parseOrder(raw){
+  raw = String(raw).replace(/\b1\s*\/\s*2\b/g,' half ').replace(/\bhalves\b/gi,'half');
+  const items = [];
+  for (const seg of splitSegments(raw)){
+    const { found, rest, text } = scanSegment(seg);
+    const used = new Set();
+    for (let i=0;i<found.length;i++){
+      if (used.has(i)) continue;
+      const f = found[i];
+      const prevEnd = i>0 ? found[i-1].end : 0;
+      const before = text.slice(prevEnd, f.start);
+      let after = text.slice(f.end, i+1<found.length ? found[i+1].start : text.length);
+      let qty = qtyBefore(before) || qtyAfter(after) || 1;
+      let mods = modsIn(before.split(/\band\b/).pop() + ' ' + after);
+      const next = found[i+1];
+      if (next && SPIRIT_GRPS.has(f.d.grp) && next.d.grp === 'Soft & Zero' && /^\s*(?:and|with|n|plus|mixed with|top(?:ped)? with)?\s*(?:a|some|diet|slimline)?\s*$/.test(after)){
+        used.add(i+1);
+        const after2 = text.slice(next.end, i+2<found.length ? found[i+2].start : text.length);
+        mods = mods.concat(modsIn(after2)).filter((v,ix,a)=>a.indexOf(v)===ix && v !== 'rocks');
+        const q2 = qtyAfter(after2); if (q2) qty = q2;
+        items.push({ qty, combo:[f.d, next.d], mods, conf:'sure', said: seg });
+        continue;
+      }
+      if (next && f.d.ing && SPIRIT_GRPS.has(next.d.grp) && /^\s*(?:with|using|made with)\s*(?:a|some)?\s*$/.test(after)){
+        used.add(i+1);
+        items.push({ qty, d:f.d, mods, conf:'sure', said: seg, notes:['Make it with '+next.d.n+'.'].concat(next.d.gar && f.d.grp==='Cocktail' && next.d.grp==='Gin' ? ['Garnish: '+next.d.gar+'.'] : []) });
+        continue;
+      }
+      items.push({ qty, d:f.d, mods, conf:'sure', said: seg });
+    }
+    const leftover = rest.split(/\s+/).filter(w => w && !FILLER.has(w) && !/^\d+$/.test(w) && w.length > 2);
+    if (!found.length && leftover.length){
+      const q = leftover.join(' ');
+      const hits = fuzzy(q, 4);
+      if (hits.length && hits[0].s >= .55) items.push({ qty: qtyBefore(norm(seg).replace(q,'')) || 1, d:hits[0].d, mods:modsIn(norm(seg)), conf:'guess', heard:q, alts:hits.slice(1).filter(h=>h.s>.4).map(h=>h.d.n), said: seg });
+      else if (/\b(pint|lager|beer)\b/.test(norm(seg))) items.push({ qty:qtyBefore(norm(seg))||1, d:S.keyMap.get('beer'), mods:[], conf:'sure', said: seg });
+      else items.push({ qty: 1, unknown: seg.trim(), alts: hits.slice(0,3).map(h=>h.d.n), conf:'none', said: seg });
+    } else if (found.length && leftover.length >= 2) {
+      items.forEach(it => { if (it.said === seg) it.loose = leftover.join(' '); });
+    }
+  }
+  return items;
+}
+
+/* ---------- Till (your bar's POS screens) ---------- */
+const TILL_SCREENS = [
+  { tab:'Fast Bar', groups:[
+    ['Draught', ['1/2 Guinness','PT Guinness','1/2 Birra Moretti','Pt Birra Moretti','1/2 Neck Oil','Pt Neck Oil','1/2 Cruz Campo','PT Cruz Campo','1/2 Heineken Silver','Pt Heineken Silver']],
+    ['Spirits', ['Smirnoff Vodka 25ml','Tanqueray Gin 25ml','Jack Daniels 25ml','Hennessy VS 25ml','Ketel One Vodka 50ml','Tanqueray Gin 50ml','Jack Daniels 50ml','Hennessy VS 50ml']],
+    ['Fizz & cocktails', ['Prosecco 125ml','Prosecco Bottle','Espresso Martini','Aperol Spritz','Cosmo','Black Raspberry Mojito','Blueberry Am Moj','Lady Scarlett','Autumn Kiss \u00a37']],
+    ['Coffee', ['Espresso','Latte','Cappucino','Cafe Americano']],
+    ['Check', ['Visa','Pick Up Check SLU','Table Number','Guest Check ID','Reprint Last Check']] ]},
+  { tab:'Drinks', groups:[
+    ['Draught Beer \u2014 pints', ['Birra Moretti','Cruz Campo','Guinness','Heineken','Inches Cider','Neck Oil']],
+    ['Draught Beer \u2014 half pints', ['1/2 Birra Moretti','1/2 Cruz Campo','1/2 Guinness','1/2 Heineken','1/2 Neck Oil']],
+    ['Other categories', ['Bottled Beer','Waters','Soft Drinks','Mocktails','Cocktails']] ]},
+  { tab:'Wines', groups:[
+    ['Size first', ['125ml','175ml','250ml','Bottle']],
+    ['Categories', ['White Wines','Red Wines','Rose Wines','Sparkling Wines']],
+    ['White Wines', ['la vivienda']] ]},
+  { tab:'Spirits', groups:[
+    ['Size first', ['Single (25ml)','Double (50ml)','Bottle']],
+    ['Categories', ['Gin','Vodka','Whisky','Brandy','Rum','Other Spirits','Liqueurs','Tequila']],
+    ['Gin', ['Bombay Sapphire 25ml','Gordons Pink Gin 25ml','Tanq Blackcurren 25ml','Tanq Seville 25ml','Tanqueray 10 25ml','Tanqueray Gin 25ml','Tanqueray Rangpur 25ml','Beefeater London 25ml','Bombay Bramble G 25ml','Gordons Gin 25ml','Hendricks 25ml','Monkey 47 25ml','Tanqueray 0% Gin 25ml','Villa Ascenti Gin 25ml','Warners Elderflower Gin 25ml','Warners Rhubarb Gin 25ml']] ]},
+  { tab:'Bottom bar', groups:[['Always there', ['Message','Mains Away','Consolidation','Price Check','Auto Combo','Combo','Un-Combo','Reorder','Print','Send','Transaction Cancel','Void']]] }
+];
+const B = (t,l) => ({t,l});
+const FAST_SPIRIT = [[/smirnoff/,'Smirnoff Vodka 25ml',null],[/ketel one/,null,'Ketel One Vodka 50ml'],[/^tanqueray$|^tanqueray gin$/,'Tanqueray Gin 25ml','Tanqueray Gin 50ml'],[/jack daniel/,'Jack Daniels 25ml','Jack Daniels 50ml'],[/hennessy/,'Hennessy VS 25ml','Hennessy VS 50ml']];
+const GIN_BTN = [[/tanqueray no ten|tanqueray 10/,'Tanqueray 10'],[/rangpur/,'Tanqueray Rangpur'],[/flor de sevilla|seville/,'Tanq Seville'],[/blackcurrant/,'Tanq Blackcurren'],[/tanqueray 0/,'Tanqueray 0% Gin'],[/^tanqueray/,'Tanqueray Gin'],[/bombay bramble/,'Bombay Bramble G'],[/bombay/,'Bombay Sapphire'],[/pink gin|gordons pink/,'Gordons Pink Gin'],[/gordons/,'Gordons Gin'],[/beefeater/,'Beefeater London'],[/hendrick/,'Hendricks'],[/monkey 47/,'Monkey 47'],[/villa ascenti/,'Villa Ascenti Gin'],[/warner.*elderflower/,'Warners Elderflower Gin'],[/warner.*rhubarb/,'Warners Rhubarb Gin']];
+const FAST_OTHER = [[/^espresso martini$/,'Espresso Martini'],[/^aperol spritz$/,'Aperol Spritz'],[/^cosmopolitan$|^cosmo$/,'Cosmo'],[/black raspberry mojito/,'Black Raspberry Mojito'],[/blueberry amaretto mojito/,'Blueberry Am Moj'],[/lady scarlett/,'Lady Scarlett'],[/autumn kiss/,'Autumn Kiss \u00a37'],[/^espresso$/,'Espresso'],[/^latte|caffe latte/,'Latte'],[/cappuccino/,'Cappucino'],[/americano/,'Cafe Americano']];
+const DRAUGHT = [[/guinness/,'Guinness','PT Guinness','1/2 Guinness'],[/moretti/,'Birra Moretti','Pt Birra Moretti','1/2 Birra Moretti'],[/cruzcampo|cruz campo/,'Cruz Campo','PT Cruz Campo','1/2 Cruz Campo'],[/neck oil/,'Neck Oil','Pt Neck Oil','1/2 Neck Oil'],[/heineken silver/,null,'Pt Heineken Silver','1/2 Heineken Silver'],[/heineken/,'Heineken',null,null],[/inches/,'Inches Cider',null,null]];
+const SPIRIT_CAT = {'Gin':'Gin','Vodka':'Vodka','Whisky':'Whisky','Cognac & Brandy':'Brandy','Rum':'Rum','Tequila':'Tequila','Liqueur':'Liqueurs'};
+function spiritPath(name, grp, dbl, bottle){
+  const n = norm(name);
+  if (!bottle) for (const [re,s,d] of FAST_SPIRIT){ if (re.test(n)){ const btn = dbl ? d : s; if (btn) return [B('tab','Fast Bar'), B('item',btn)]; } }
+  const size = B('size', bottle ? 'Bottle' : dbl ? 'Double (50ml)' : 'Single (25ml)');
+  const cat = SPIRIT_CAT[grp] || 'Other Spirits';
+  if (cat === 'Gin'){ const g = GIN_BTN.find(([re]) => re.test(n)); return [B('tab','Spirits'), B('cat','Gin'), size, g ? B('item', g[1]) : B('find', n === 'gin' ? 'ask which gin (house: Gordons Gin)' : name)]; }
+  return [B('tab','Spirits'), B('cat',cat), size, B('find', name)];
+}
+function wineCat(d){
+  const n = norm(d.n + ' ' + (d.sub||''));
+  if (d.grp === 'Champagne & Sparkling') return 'Sparkling Wines';
+  if (/rose|blush|white zinfandel/.test(n)) return 'Rose Wines';
+  if (/\bred\b|merlot|cabernet|pinot noir|malbec|shiraz|syrah|rioja|tempranillo|chianti|zinfandel|pinotage|port/.test(n)) return 'Red Wines';
+  return 'White Wines';
+}
+function tillFor(it, d){
+  const mods = it.mods || [], qty = it.qty || 1;
+  const dbl = mods.includes('double'), half = mods.includes('half'), bottle = mods.includes('bottle');
+  const lines = [];
+  const n = norm(d.n);
+  if (d.src === 'combo'){
+    lines.push({ what: d.bottleOf, path: spiritPath(d.bottleOf, d.grp, dbl, false) });
+    lines.push({ what: d.mixerOf, path: mixerPath(d.mixerOf) });
+  } else if (SPIRIT_GRPS.has(d.grp) && !d.ing){
+    lines.push({ what: d.n, path: spiritPath(d.n, d.grp, dbl, bottle) });
+  } else if (d.grp === 'Wine' || d.grp === 'Champagne & Sparkling'){
+    if (/prosecco/.test(n) && !mods.includes('large glass') && !mods.includes('small glass')) lines.push({ what:d.n, path:[B('tab','Fast Bar'), B('item', bottle ? 'Prosecco Bottle' : 'Prosecco 125ml')] });
+    else {
+      const size = bottle ? 'Bottle' : mods.includes('small glass') ? '125ml' : mods.includes('large glass') ? '250ml' : d.grp === 'Champagne & Sparkling' ? '125ml' : '175ml';
+      const cat = wineCat(d);
+      const item = cat === 'White Wines' && /white wine|la vivienda|house/.test(n) ? B('item','la vivienda') : B('find', d.n);
+      lines.push({ what:d.n, path:[B('tab','Wines'), B('cat',cat), B('size',size), item], note: size === '175ml' && !bottle ? 'Glass size not given: 175ml is the usual default. Ask if unsure (125 / 175 / 250).' : '' });
+    }
+  } else if (d.grp === 'Beer & Cider'){
+    const dr = DRAUGHT.find(([re]) => re.test(n));
+    if (dr && !bottle){
+      const fast = half ? dr[3] : dr[2];
+      if (fast) lines.push({ what:d.n, path:[B('tab','Fast Bar'), B('item', fast)] });
+      else lines.push({ what:d.n, path:[B('tab','Drinks'), B('cat','Draught Beer'), B('item', half ? '1/2 '+dr[1] : dr[1])] });
+    } else if (/^beer$/.test(n)) lines.push({ what:'Beer', path:[B('tab','Drinks'), B('cat','Draught Beer'), B('find','ask which: Heineken, Cruz Campo, Moretti, Neck Oil, Guinness')] });
+    else lines.push({ what:d.n, path:[B('tab','Drinks'), B('cat','Bottled Beer'), B('find', d.n)] });
+  } else if (d.grp === 'Soft & Zero'){
+    lines.push({ what:d.n, path: mixerPath(d.n) });
+  } else {
+    const f = FAST_OTHER.find(([re]) => re.test(n));
+    if (f) lines.push({ what:d.n, path:[B('tab','Fast Bar'), B('item', f[1])] });
+    else if (d.grp === 'Coffee & Hot') lines.push({ what:d.n, path:[B('tab','Hot Beverages'), B('find', d.n)] });
+    else if (mods.includes('virgin') || /non/i.test(d.alc||'')) lines.push({ what:d.n, path:[B('tab','Drinks'), B('cat','Mocktails'), B('find', d.n)] });
+    else lines.push({ what:d.n, path:[B('tab','Drinks'), B('cat','Cocktails'), B('find', d.n)] });
+  }
+  if (qty > 1) lines.forEach(l => l.path.unshift(B('pad', String(qty))));
+  return lines;
+}
+function mixerPath(name){
+  const n = norm(name);
+  if (/water/.test(n) && !/tonic|soda/.test(n)) return [B('tab','Drinks'), B('cat','Waters'), B('find', name)];
+  return [B('tab','Drinks'), B('cat','Soft Drinks'), B('find', name.replace('Coca-Cola','Coke'))];
+}
+function pathHTML(path){
+  return '<span class="till">'+path.map(b => '<span class="tb '+b.t+'">'+(b.t==='find'?'Find: ':b.t==='pad'?'Press ':'')+esc(b.l)+(b.t==='pad'?' on keypad':'')+'</span>').join('<span class="ar">\u203a</span>')+'</span>';
+}
+function tillLinesHTML(lines){ return lines.map(l => (lines.length>1 ? '<div class="tw">'+esc(l.what)+'</div>' : '')+pathHTML(l.path)+(l.note?'<div class="note">'+esc(l.note)+'</div>':'')).join(''); }
+
+/* ---------- Building the card spec ---------- */
+function comboSpec(sp, mx, mods){
+  const both = norm(sp.n+' '+(sp.sub||'')) + ' | ' + norm(mx.n);
+  const hint = KNOWN_MIX.find(([a,b]) => a.test(both.split('|')[0]) && b.test(both.split('|')[1]));
+  const isGin = sp.grp === 'Gin';
+  const g = isGin ? 'balloon' : (/ginger beer/.test(norm(mx.n)) && sp.grp==='Vodka') ? 'copper' : 'highball';
+  const dbl = mods.includes('double');
+  return { src:'combo', bottleOf: sp.n, mixerOf: mx.n, n: sp.n + ' & ' + mx.n.replace('Coca-Cola','Coke'), grp: sp.grp, sub: (sp.sub||sp.grp) + ' + mixer', g, alc:'Alcoholic', method:'Build',
+    ing: [[sp.n, dbl ? '50 ml (double)' : '25 ml single (50 ml if double)'], [mx.n + (mods.includes('diet mixer') ? ' (diet/slimline)' : ''), 'Top up (~150 ml)']],
+    gar: (isGin && sp.gar) ? sp.gar : (MIXER_GAR[mx.n] || 'Lime wedge'),
+    steps: 'Fill the glass right to the top with ice. Pour the '+sp.n+', then top with '+mx.n.replace('Coca-Cola','Coke')+' poured gently down the side. One quick stir and garnish.',
+    note: hint ? hint[2] : '', img:'' };
+}
+function applyMods(base, mods){
+  const d = Object.assign({}, base); const notes = [];
+  const spirit = SPIRIT_GRPS.has(d.grp) && !d.ing;
+  if (mods.includes('neat') && spirit){ d.g = d.grp === 'Whisky' ? 'glencairn' : d.grp === 'Cognac & Brandy' ? 'snifter' : d.grp === 'Tequila' ? 'snifter' : 'rocks'; d.iceOverride = 'No ice. Room temperature.'; notes.push('Neat: no ice, no mixer.'); }
+  if (mods.includes('rocks')){ if (spirit || d.g==='martini' || d.g==='coupe') d.g = 'rocks'; d.iceOverride = 'Fresh ice, ideally one large cube.'; notes.push('On the rocks.'); }
+  if (mods.includes('shot') && spirit){ d.g = 'shot'; d.iceOverride = 'No ice; use a chilled bottle.'; notes.push('As a shot.'); }
+  if (mods.includes('no ice')){ d.iceOverride = 'No ice (guest asked).'; notes.push('No ice.'); }
+  if (mods.includes('double')) notes.push('Double measure: 50 ml.');
+  if (mods.includes('single')) notes.push('Single measure: 25–35 ml.');
+  if (mods.includes('frozen')){ d.method = 'Blend'; notes.push('Frozen: blend with a cup of ice until smooth.'); }
+  if (mods.includes('virgin')) notes.push('Virgin: leave out all the alcohol, top up with extra juice or soda.');
+  if (mods.includes('dirty')) notes.push('Dirty: add 10–15 ml olive brine, garnish with olives.');
+  if (mods.includes('dry') && /martini/.test(norm(d.n))) notes.push('Dry: use only a rinse of dry vermouth.');
+  if (mods.includes('up')) notes.push('Up: shake or stir with ice, strain into a chilled stemmed glass, no ice.');
+  if (mods.includes('twist')) notes.push('Garnish with a citrus twist (peel, express oils over the drink).');
+  if (mods.includes('bottle') && /Wine|Champagne/.test(d.grp)) notes.push('Whole bottle: show the label, open at the table, pour a taste for the host, then serve the guests. White, rosé and sparkling go in an ice bucket.');
+  if (mods.includes('large glass') && d.grp==='Wine') notes.push('Large glass: 250 ml.');
+  if (mods.includes('small glass') && d.grp==='Wine') notes.push('Small glass: 125 ml.');
+  if (mods.includes('salt rim')) notes.push('Salt the rim: run lime around the edge, dip in salt.');
+  if (mods.includes('no sugar')) notes.push('Leave out the sugar / syrup.');
+  if (mods.includes('extra lime')) notes.push('Extra lime.');
+  if (mods.includes('no garnish')) notes.push('No garnish.');
+  d.modNotes = notes;
+  return d;
+}
+
+/* ---------- Rendering ---------- */
+function glassRow(d){
+  const g = GLASS[d.g] || GLASS.highball;
+  const ice = d.iceOverride || g.ice;
+  return '<div class="glassline">'+glassPic(d.g, d.grp, d.n)+'<div><b>'+esc(g.name)+'</b><span>'+esc(ice)+'</span></div></div>';
+}
+function cardHTML(d, qty, extra){
+  extra = extra || {};
+  const pic = mainPic(d, 'gphoto');
+  const tags = ['<span class="tag grp">'+esc(d.grp)+'</span>'];
+  if (d.sub && d.sub !== d.grp) tags.push('<span class="tag">'+esc(d.sub)+'</span>');
+  if (d.base) tags.push('<span class="tag">'+esc(d.base)+'</span>');
+  if (d.alc && /non/i.test(d.alc)) tags.push('<span class="tag">Non-alcoholic</span>');
+  if (d.method && d.method !== 'Pour') tags.push('<span class="tag">'+esc(d.method)+'</span>');
+  if (d.iba) tags.push('<span class="tag">IBA '+esc(d.iba)+'</span>');
+  if (extra.conf === 'guess') tags.push('<span class="tag warn">Best guess for “'+esc(extra.heard)+'”</span>');
+  if (d.src === 'claude') tags.push('<span class="tag warn">Recipe by Claude</span>');
+  let body = '';
+  if (extra.till) body += '<div class="sec"><span class="lbl">On the till</span>'+extra.till+'</div>';
+  if (d.ing && d.ing.length){
+    body += '<div class="sec"><span class="lbl">Ingredients &amp; mixers</span><ul class="ing">'+d.ing.map(([i,m])=>'<li><span class="in">'+ingPic(i)+esc(i)+'</span><span class="m">'+esc(m||'')+'</span></li>').join('')+'</ul></div>';
+  }
+  if (d.serve) body += '<div class="sec"><span class="lbl">How to serve</span><div style="font-size:14px">'+esc(d.serve)+'</div></div>';
+  if (d.mix && d.mix.length) body += '<div class="sec"><span class="lbl">Popular mixers</span><div class="mixers">'+d.mix.map(m=>'<span>'+esc(m)+'</span>').join('')+'</div></div>';
+  if (d.gar) body += '<div class="sec"><span class="lbl">Garnish</span><div style="font-size:14px">'+esc(d.gar)+'</div></div>';
+  if (d.steps) body += '<details class="steps sec" open><summary>How to make it</summary><p>'+esc(d.steps)+'</p></details>';
+  const notes = [].concat(d.note ? [d.note] : [], d.modNotes || [], extra.notes || []);
+  if (notes.length) body += '<div class="note">'+notes.map(n=>'• '+esc(n)).join('<br>')+'</div>';
+  if (extra.alts && extra.alts.length) body += '<div class="alts"><span class="hint">Or did they mean:</span>'+extra.alts.map(a=>'<button class="chip" type="button" data-swap="'+esc(a)+'" data-oi="'+extra.oi+'" data-ii="'+extra.ii+'">'+esc(a)+'</button>').join('')+'</div>';
+  return '<div class="pic">'+pic+(qty>1?'<span class="qty">×'+qty+'</span>':'')+'</div><div style="min-width:0"><div class="ititle"><h3>'+esc(d.n)+'</h3></div><div class="tags">'+tags.join('')+'</div>'+glassRow(d)+body+'</div>';
+}
+function specFor(it){
+  if (it.spec) return it.spec;
+  if (it.combo) return applyMods(comboSpec(it.combo[0], it.combo[1], it.mods||[]), (it.mods||[]).filter(m=>m!=='double'));
+  if (it.d) return applyMods(it.d, it.mods||[]);
+  return null;
+}
+function itemHTML(it, oi, ii){
+  const spec = specFor(it);
+  if (!spec){
+    const alts = (it.alts||[]).map(a=>'<button class="chip" type="button" data-swap="'+esc(a)+'" data-oi="'+oi+'" data-ii="'+ii+'">'+esc(a)+'</button>').join('');
+    return '<div class="item"><div class="pic">'+glassSVG('highball','var(--surface2)')+'</div><div style="min-width:0"><div class="ititle"><h3>“'+esc(it.unknown)+'”</h3></div><div class="tags"><span class="tag warn">Not recognised</span></div><div class="note">Ask the guest to repeat or point at the menu.'+(S.sample ? ' Claude is being asked about it.' : '')+'</div>'+(alts?'<div class="alts"><span class="hint">Close matches:</span>'+alts+'</div>':'')+'</div></div>';
+  }
+  return '<div class="item">'+cardHTML(spec, it.qty, { conf:it.conf, heard:it.heard, alts:it.alts, oi, ii, notes: it.notes, till: tillLinesHTML(tillFor(it, spec)) })+'</div>';
+}
+function ringHTML(o){
+  const rows = [];
+  o.items.forEach(raw => { const it = hydrate(raw); const spec = specFor(it); if (!spec) { rows.push('<li><span class="tw">\u201c'+esc(it.unknown)+'\u201d</span> <span class="hint">not recognised, ring it in manually</span></li>'); return; }
+    tillFor(it, spec).forEach(l => rows.push('<li><span class="tw">'+(it.qty>1?it.qty+' \u00d7 ':'')+esc(l.what)+'</span>'+pathHTML(l.path)+'</li>')); });
+  return '<details class="ring"'+(o.served?'':' open')+'><summary>Ring it in on the till ('+rows.length+' line'+(rows.length>1?'s':'')+')</summary><ol>'+rows.join('')+'<li class="fin"><span class="tw">Finish</span><span class="till"><span class="tb tab">Send</span></span><span class="hint"> to send the order. To take payment: </span><span class="till"><span class="tb tab">Payment</span><span class="ar">\u203a</span><span class="tb item">Visa</span></span><span class="hint"> (card) or the cash option. Wrong line? Select it and press </span><span class="till"><span class="tb void">Void</span></span></li></ol><p class="hint" style="margin:6px 0 0">Built from your till photos. \u201cFind\u201d means the button wasn\u2019t in the photos, so look in that category. Check the finish steps with your manager the first time.</p></details>';
+}
+function renderOrders(){
+  const box = $('#orders');
+  if (!S.orders || !S.orders.length){ box.innerHTML = '<div class="empty">No open tickets. Type or speak an order above, or tap a popular drink.</div>'; return; }
+  box.innerHTML = S.orders.map((o,oi) => {
+    const items = o.items.map((it,ii)=>itemHTML(hydrate(it), oi, ii)).join('');
+    const count = o.items.reduce((n,it)=>n+(it.qty||1),0);
+    return '<article class="order'+(o.served?' served':'')+'"><div class="ohead"><span class="tno">#'+o.no+'</span>'+(o.example?'<span class="example">Example</span>':'')+'<span class="said">“'+esc(o.text)+'”</span><span class="hint sp">'+count+' drink'+(count>1?'s':'')+' · '+esc(o.time)+'</span>'+(o.thinking?'<span class="hint"><span class="spin"></span>Claude is checking…</span>':'')+'<button class="btn small" type="button" data-serve="'+oi+'">'+(o.served?'Reopen':'Served')+'</button><button class="btn small ghost" type="button" data-del="'+oi+'" aria-label="Remove ticket">Remove</button></div><div class="items">'+items+'</div>'+ringHTML(o)+'</article>';
+  }).join('');
+}
+// items saved to storage keep drink names only; look the drink objects back up
+function hydrate(it){
+  if (it._h) return it;
+  const find = n => n && (S.drinks.find(d=>d.n===n) || null);
+  const o = Object.assign({}, it, { _h:true });
+  if (it.dn) o.d = find(it.dn);
+  if (it.cn) o.combo = [find(it.cn[0]), find(it.cn[1])];
+  if (o.combo && (!o.combo[0] || !o.combo[1])) o.combo = null;
+  return o;
+}
+function dehydrate(it){
+  const o = { qty:it.qty, mods:it.mods, conf:it.conf, heard:it.heard, alts:it.alts, unknown:it.unknown, said:it.said, notes:it.notes, spec:it.spec };
+  if (it.d) o.dn = it.d.n; if (it.combo) o.cn = [it.combo[0].n, it.combo[1].n];
+  return o;
+}
+function save(){ store.set('bb.orders', (S.orders||[]).filter(o=>!o.example).map(o=>({ no:o.no, text:o.text, time:o.time, served:o.served, items:o.items.map(i=>dehydrate(hydrate(i))) }))); store.set('bb.counter', S.counter); }
+function now(){ return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+
+/* ---------- Claude ---------- */
+const GLASS_KEYS = Object.keys(GLASS).join(', ');
+function claudePrompt(text, local){
+  return 'You are a senior head bartender helping a bartender on their FIRST DAY. Turn the guest order below into a precise bar ticket.\n' +
+  'Guest order (may be a speech transcript with mistakes, slang, brand names or nicknames, e.g. "henny" = Hennessy, "jack and coke", "G&T"): ' + JSON.stringify(text) + '\n' +
+  'Local parser guess (may be wrong): ' + JSON.stringify(local) + '\n' +
+  'Return ONLY JSON: {"items":[{"qty":1,"name":"canonical drink name","group":"one of: '+GROUPS.join(' | ')+'","style":"short style, e.g. Tiki / Sour / Lager / Single malt Scotch","glass":"one of: '+GLASS_KEYS+'","ice":"ice instruction","method":"Build|Shake|Stir|Blend|Layer|Pour","ingredients":[["ingredient","measure in ml"]],"mixers":["common mixers if it is a spirit/wine/beer, else []"],"garnish":"","steps":"2-4 short sentences a beginner can follow","notes":"guest modifications and tips, short"}],"clarify":"one short question to ask the guest if something is genuinely ambiguous, else empty string"}\n' +
+  'Rules: one item per distinct drink, with qty. A spirit with a mixer ("rum and coke") is ONE item. Use standard IBA/classic specs in ml. For a plain spirit, wine or beer, ingredients is [[name, standard pour]] and fill mixers. Keep everything short.';
+}
+async function refineWithClaude(o, oi){
+  if (!S.sample) return;
+  o.thinking = true; renderOrders();
+  try {
+    const local = o.items.map(it => { const h = hydrate(it); return h.combo ? h.combo.map(x=>x.n).join(' + ') : h.d ? h.d.n : ('UNKNOWN: '+h.unknown); });
+    const res = await S.sample.json(claudePrompt(o.text, local), { modelTier:'default' });
+    const items = res && Array.isArray(res.items) ? res.items : null;
+    if (items && items.length){
+      o.items = items.map(ci => {
+        const qty = Math.max(1, Math.min(99, parseInt(ci.qty,10) || 1));
+        const name = String(ci.name||'').slice(0,80);
+        const hit = S.keyMap.get(norm(name)) || ((fuzzy(name,1)[0]||{}).s > .86 ? fuzzy(name,1)[0].d : null);
+        const notes = ci.notes ? [String(ci.notes).slice(0,300)] : [];
+        if (hit && !/[+&]| and /.test(name)) return { qty, d:hit, mods:[], conf:'sure', notes, said:o.text };
+        const ing = Array.isArray(ci.ingredients) ? ci.ingredients.slice(0,14).map(r => Array.isArray(r) ? [String(r[0]||''), String(r[1]||'')] : [String(r), '']) : [];
+        const spec = { src:'claude', n:name || 'Drink', grp: GROUPS.includes(ci.group) ? ci.group : 'Cocktail', sub:String(ci.style||'').slice(0,60), g: GLASS[ci.glass] ? ci.glass : 'highball', iceOverride:String(ci.ice||'').slice(0,140) || undefined, method:String(ci.method||'Build').slice(0,20), ing, mix: Array.isArray(ci.mixers) ? ci.mixers.slice(0,8).map(String) : [], gar:String(ci.garnish||'').slice(0,120), steps:String(ci.steps||'').slice(0,600), img:'' };
+        const photo = (fuzzy(name,1)[0]||{}); if (photo.s > .8 && photo.d.img) spec.img = photo.d.img;
+        return { qty, spec, conf:'sure', notes, said:o.text };
+      });
+    }
+    if (res && res.clarify) o.items.forEach((it,ix)=>{ if (ix===0) it.notes = (it.notes||[]).concat(['Ask the guest: '+String(res.clarify).slice(0,200)]); });
+    setStatus('Claude checked ticket #'+o.no+'.');
+  } catch (e) {
+    setStatus(e && e.code === 'not_granted' ? 'Claude is switched off for this page; using the built-in guide.' : e && e.code === 'rate_limited' ? 'Claude is busy. The built-in guide is shown.' : 'Couldn’t reach Claude. The built-in guide is shown.');
+    if (e && e.code === 'not_granted') S.sample = null;
+  }
+  o.thinking = false; save(); renderOrders();
+}
+
+/* ---------- Actions ---------- */
+function setStatus(t){ $('#status').textContent = t; }
+function makeTicket(text, opts){
+  text = (text||'').trim(); if (!text) { setStatus('Type or say an order first.'); return; }
+  if (!S.ready){ setStatus('Still loading the drinks list…'); return; }
+  const items = parseOrder(text);
+  if (!items.length) items.push({ qty:1, unknown:text, alts:[], conf:'none', said:text });
+  S.orders = (S.orders||[]).filter(o=>!o.example);
+  S.counter += 1;
+  const o = { no:S.counter, text, time:now(), items };
+  S.orders.unshift(o); save(); renderOrders();
+  setStatus('Ticket #'+o.no+': '+items.length+' item'+(items.length>1?'s':'')+'.');
+  const needs = items.some(it => it.conf !== 'sure' || it.loose);
+  if (S.sample && (needs || (opts && opts.smart))) refineWithClaude(o, 0);
+}
+async function ask(){
+  const q = $('#order').value.trim();
+  const box = $('#answer');
+  if (!q){ setStatus('Type a question first, e.g. "something sweet with no alcohol?"'); return; }
+  if (!S.sample){ box.hidden = false; box.textContent = 'Claude isn’t available in this view, so questions can’t be answered here. Try the Drinks tab: search by ingredient (e.g. "pineapple") to see what you can make.'; return; }
+  box.hidden = false; box.textContent = 'Thinking…';
+  try {
+    await S.sample([{role:'user', content:'You are a friendly senior bartender coaching a bartender on their first shift. Answer in under 120 words, plain text, practical steps, measures in ml, name the glass. Question: '+q}], { modelTier:'default', cache:false, onText: ({text}) => { box.textContent = text; } });
+  } catch (e) { box.textContent = e && e.code === 'rate_limited' ? 'Claude is busy right now. Try again in a minute.' : 'Couldn’t get an answer. Check the Drinks tab instead.'; }
+}
+
+/* ---------- Library ---------- */
+let libFilter = 'All', libLimit = 60;
+function libraryList(){
+  const q = norm($('#q').value);
+  let list = S.drinks.filter(d => libFilter === 'All' || d.grp === libFilter);
+  if (q){
+    list = list.map(d => { const name = norm(d.n); let s = 0;
+      if (name === q) s = 3; else if (name.startsWith(q)) s = 2.5; else if (name.includes(q)) s = 2; else if ((d.al||[]).some(a=>norm(a).includes(q))) s = 1.8;
+      else if ((d.ing||[]).some(([i])=>norm(i).includes(q))) s = 1.2; else if (norm(d.sub).includes(q)) s = 1; else { const f = dice(q,name); if (f > .5) s = f; }
+      return {d,s}; }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.d);
+  } else list = list.slice().sort((a,b)=> (b.img?1:0)-(a.img?1:0) || a.n.localeCompare(b.n));
+  return list;
+}
+function renderLibrary(){
+  const list = libraryList();
+  $('#grid').innerHTML = list.length ? list.slice(0, libLimit).map(d => {
+    const i = S.drinks.indexOf(d);
+    const pic = mainPic(d);
+    return '<button class="card" type="button" data-open="'+i+'"><div class="cp">'+pic+'</div><div class="cb"><b>'+esc(d.n)+'</b><span>'+esc((GLASS[d.g]||GLASS.highball).name)+'</span></div></button>';
+  }).join('') : '<div class="empty" style="grid-column:1/-1">Nothing matches. Try a base spirit or an ingredient.</div>';
+  $('#moreBtn').hidden = list.length <= libLimit;
+}
+function renderFilters(){
+  $('#filters').innerHTML = ['All'].concat(GROUPS).map(g => '<button class="chip" type="button" aria-pressed="'+(g===libFilter)+'" data-f="'+esc(g)+'">'+esc(g)+'</button>').join('');
+}
+let modalDrink = null;
+function openDrink(d){
+  modalDrink = d; $('#mTitle').textContent = d.n;
+  $('#mBody').innerHTML = '<div class="item" style="border:0">'+cardHTML(d, 1, {})+'</div>';
+  $('#modal').hidden = false; $('#mClose').focus();
+}
+function closeModal(){ $('#modal').hidden = true; modalDrink = null; }
+function renderGlasses(){
+  $('#gl').innerHTML = GLASS_ORDER.map(k => { const g = GLASS[k]; const p = S.gphotos[k];
+    const credit = p && p.img ? '<p class="credit">Photo: '+esc(p.artist||'Wikimedia Commons')+(p.lic?' \u00b7 '+esc(p.lic):'')+(/^https:\/\//.test(p.page||'')?' \u00b7 <a href="'+esc(p.page)+'" target="_blank" rel="noopener">source</a>':'')+'</p>' : '';
+    return '<div class="gcard"><div class="gp">'+glassPic(k,'','')+'</div><div style="min-width:0"><b>'+esc(g.name)+'</b><p>'+esc(g.use)+'</p><p><span class="lbl">Ice</span> '+esc(g.ice)+'</p>'+credit+'</div></div>'; }).join('');
+}
+
+/* ---------- Full-size photo viewer ---------- */
+const FULL = { index:null, files:{} };
+function fullIndex(){ return FULL.index || (FULL.index = fetch('full/index.json').then(r => r.ok ? r.json() : null).catch(() => null)); }
+function fullFile(f){ return FULL.files[f] || (FULL.files[f] = fetch('full/'+f).then(r => r.ok ? r.json() : {}).catch(() => ({}))); }
+async function fullSrc(kind, key){
+  const ix = await fullIndex(); if (!ix) return '';
+  let file, k = key;
+  if (kind === 'd'){ const n = ix.d[key]; if (n == null) return ''; file = 'd'+n+'.json'; }
+  else if (kind === 'b'){ const e = ix.b[key]; if (!e) return ''; k = e[0]; file = 'b'+e[1]+'.json'; }
+  else if (kind === 'g'){ if (!ix.g) return ''; file = 'g.json'; }
+  else return '';
+  const m = await fullFile(file); const v = m[k];
+  return /^data:image\//.test(v||'') ? v : '';
+}
+const LB = { list:[], i:0, token:0 };
+function lbShow(){
+  const it = LB.list[LB.i]; if (!it) return;
+  const img = $('#lbImg'), tok = ++LB.token;
+  img.src = it.thumb; img.alt = it.cap; img.className = it.kind === 'b' ? 'onwhite' : '';
+  $('#lbCap').textContent = (it.kind === 'b' ? 'Bottle: ' : it.kind === 'g' ? 'Glass: ' : '') + it.cap;
+  const cr = $('#lbCredit'); cr.textContent = '';
+  if (it.kind === 'g'){ const p = S.gphotos[it.key]; if (p){ cr.textContent = 'Photo: '+(p.artist||'Wikimedia Commons')+(p.lic?' \u00b7 '+p.lic:''); } }
+  else if (it.kind === 'b') cr.textContent = 'Bottle photo: TheCocktailDB';
+  else if (it.kind === 'd') cr.textContent = 'Photo: TheCocktailDB';
+  $('#lbCount').textContent = LB.list.length > 1 ? (LB.i+1)+' / '+LB.list.length : '';
+  $('#lbPrev').disabled = LB.i === 0; $('#lbNext').disabled = LB.i >= LB.list.length-1;
+  $('#lbPrev').hidden = $('#lbNext').hidden = LB.list.length < 2;
+  const load = $('#lbLoad'); load.hidden = it.kind === 't';
+  if (it.kind !== 't') fullSrc(it.kind, it.key).then(src => { if (tok !== LB.token) return; load.hidden = true; if (src) img.src = src; });
+}
+function lbOpen(el){
+  const scope = el.closest('.item, .gcard, .tres, .sheet, .order') || document.body;
+  const seen = new Set(), list = [];
+  scope.querySelectorAll('img[data-zoom]').forEach(x => { const id = x.dataset.zoom+'|'+(x.dataset.key||x.src.slice(-40)); if (seen.has(id)) return; seen.add(id); list.push({ kind:x.dataset.zoom, key:x.dataset.key, cap:x.dataset.cap||x.alt||'', thumb:x.src, el:x }); });
+  LB.list = list; LB.i = Math.max(0, list.findIndex(x => x.el === el || (x.kind===el.dataset.zoom && x.key===el.dataset.key)));
+  $('#lb').hidden = false; lbShow(); $('#lbClose').focus();
+}
+function lbClose(){ $('#lb').hidden = true; LB.token++; $('#lbImg').removeAttribute('src'); }
+function lbStep(n){ const j = LB.i + n; if (j >= 0 && j < LB.list.length){ LB.i = j; lbShow(); } }
+document.addEventListener('click', e => {
+  const img = e.target.closest('img[data-zoom]'); if (!img) return;
+  if (img.closest('#grid')) return; // library cards open the drink sheet instead
+  e.preventDefault(); e.stopPropagation(); lbOpen(img);
+}, true);
+$('#lbClose').addEventListener('click', lbClose);
+$('#lbPrev').addEventListener('click', () => lbStep(-1));
+$('#lbNext').addEventListener('click', () => lbStep(1));
+$('#lb').addEventListener('click', e => { if (e.target.id === 'lb' || e.target.id === 'lbStage') lbClose(); });
+document.addEventListener('keydown', e => { if ($('#lb').hidden) return; if (e.key === 'Escape'){ e.stopImmediatePropagation(); lbClose(); } else if (e.key === 'ArrowLeft') lbStep(-1); else if (e.key === 'ArrowRight') lbStep(1); }, true);
+let tx = null; $('#lbStage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+$('#lbStage').addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 45) lbStep(dx < 0 ? 1 : -1); });
+
+/* ---------- Wiring ---------- */
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x===b)));
+  ['orders','library','glasses','till'].forEach(v => $('#view-'+v).hidden = v !== b.dataset.tab);
+  store.set('bb.tab', b.dataset.tab);
+}));
+$('#add').addEventListener('click', () => { makeTicket($('#order').value); $('#order').value=''; $('#answer').hidden = true; });
+$('#ask').addEventListener('click', ask);
+$('#order').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('#add').click(); } });
+$('#orders').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.serve != null){ const o = S.orders[+t.dataset.serve]; o.served = !o.served; save(); renderOrders(); }
+  else if (t.dataset.del != null){ S.orders.splice(+t.dataset.del,1); save(); renderOrders(); }
+  else if (t.dataset.swap){ const o = S.orders[+t.dataset.oi]; const d = S.drinks.find(x=>x.n===t.dataset.swap); if (o && d){ const old = hydrate(o.items[+t.dataset.ii]); o.items[+t.dataset.ii] = { qty:old.qty, d, mods:old.mods||[], conf:'sure', said:old.said }; save(); renderOrders(); } }
+});
+$('#quick').addEventListener('click', e => { const t = e.target.closest('[data-q]'); if (t) makeTicket(t.dataset.q); });
+$('#q').addEventListener('input', () => { libLimit = 60; renderLibrary(); });
+$('#filters').addEventListener('click', e => { const t = e.target.closest('[data-f]'); if (!t) return; libFilter = t.dataset.f; libLimit = 60; renderFilters(); renderLibrary(); });
+$('#moreBtn').addEventListener('click', () => { libLimit += 60; renderLibrary(); });
+$('#grid').addEventListener('click', e => { const t = e.target.closest('[data-open]'); if (t) openDrink(S.drinks[+t.dataset.open]); });
+$('#mClose').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+$('#mAdd').addEventListener('click', () => { if (!modalDrink) return; const d = modalDrink; closeModal(); S.orders = (S.orders||[]).filter(o=>!o.example); S.counter += 1; S.orders.unshift({ no:S.counter, text:d.n, time:now(), items:[{qty:1,d,mods:[],conf:'sure',said:d.n}] }); save(); renderOrders(); document.querySelector('[data-tab="orders"]').click(); setStatus('Added '+d.n+' to ticket #'+S.counter+'.'); });
+
+const QUICK = ['Mojito','Margarita','Hennessy and coke','Gin and tonic','Long Island Iced Tea','Glass of Merlot','Guinness','Prosecco','Espresso Martini','Whisky on the rocks','Chapman','Piña Colada','Tequila shot','Jagerbomb','Aperol Spritz','Sex on the Beach'];
+$('#quick').innerHTML = '<span class="lbl" style="align-self:center;margin-right:4px">Popular</span>' + QUICK.map(q=>'<button class="chip" type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('');
+renderGlasses(); renderFilters();
+$('#screens').innerHTML = TILL_SCREENS.map(sc => '<div class="screen"><h3>'+esc(sc.tab)+'</h3>'+sc.groups.map(([g,btns]) => '<div class="grp"><span class="lbl">'+esc(g)+'</span><div class="btns">'+btns.map(b => '<span class="tb '+(/^(Single|Double|Bottle|125ml|175ml|250ml)/.test(b)?'size':/^(Gin|Vodka|Whisky|Brandy|Rum|Other Spirits|Liqueurs|Tequila|White Wines|Red Wines|Rose Wines|Sparkling Wines|Bottled Beer|Waters|Soft Drinks|Mocktails|Cocktails)$/.test(b)?'cat':/^(Void|Transaction Cancel)$/.test(b)?'void':sc.tab==='Bottom bar'||g==='Check'?'tab':'item')+'">'+esc(b)+'</span>').join('')+'</div></div>').join('')+'</div>').join('');
+$('#tq').addEventListener('input', () => {
+  const v = $('#tq').value.trim(); const box = $('#tres');
+  if (!v || !S.ready){ box.innerHTML = ''; return; }
+  const items = parseOrder(v).filter(it => !it.unknown);
+  box.innerHTML = items.length ? items.map(it => { const spec = specFor(it); return '<div class="tres"><b>'+(it.qty>1?it.qty+' \u00d7 ':'')+esc(spec.n)+(it.mods&&it.mods.length?' <span class="hint">('+esc(it.mods.join(', '))+')</span>':'')+'</b>'+tillLinesHTML(tillFor(it, spec))+'</div>'; }).join('') : '<p class="hint">No match yet. Try the drink or brand name.</p>';
+});
+const tab = store.get('bb.tab','orders'); if (tab !== 'orders'){ const b = document.querySelector('[data-tab="'+tab+'"]'); if (b) b.click(); }
+$('#orders').innerHTML = '<div class="empty"><span class="spin"></span>Loading 600+ drinks…</div>';
+$('#grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><span class="spin"></span>Loading drinks…</div>';
+
+fetch('bottles.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(b => { if (b && typeof b === 'object'){ S.bottles = b; if (S.ready){ renderOrders(); renderLibrary(); } } });
+fetch('glasses.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(g => { if (g && typeof g === 'object'){ S.gphotos = g; renderGlasses(); if (S.ready){ renderOrders(); renderLibrary(); } } });
+fetch('drinks.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => []).then(rows => {
+  buildIndex(Array.isArray(rows) ? rows : []);
+  if (!rows || !rows.length) setStatus('Cocktail photos couldn’t load; the built-in guide still works.');
+  if (!S.orders || !S.orders.length){
+    const text = '2 mojitos, a Hennessy and coke, a glass of Merlot and a Guinness';
+    S.orders = [{ no:0, example:true, text, time:'Example', items:parseOrder(text) }];
+  }
+  renderOrders(); renderLibrary();
+});
+
+/* ---------- Voice + Claude ---------- */
+const mic = $('#mic'); let listening = false, baseText = '', voiceReady = false;
+const KEYBOARD_TIP = 'Voice isn’t offered inside the Claude phone app. Tap the mic and then the 🎤 key on your phone keyboard to dictate, or open this page in Chrome or the Claude desktop app for built-in voice.';
+function hint(t){ $('#micHint').textContent = t; }
+function keyboardFallback(msg){
+  const ta = $('#order'); ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch(e){}
+  hint(msg || KEYBOARD_TIP);
+}
+const END_MSG = {
+  not_granted:'The microphone is blocked. Allow it in this page’s Permissions menu (or your browser’s site settings), or dictate with your keyboard mic.',
+  dismissed:'Tap the mic again and choose Allow to use voice.',
+  unavailable:'Voice isn’t available for this account or language. Use the mic on your keyboard instead.',
+  rate_limited:'The microphone is busy. Wait a few seconds and tap again.',
+  upstream_error:'The microphone or speech service failed. Tap the mic to try again.',
+  time_limit:'Listening stopped after the time limit. Tap to start again.',
+  hidden:'Listening stopped because the page was hidden. Tap to start again.'
+};
+mic.addEventListener('click', () => {
+  const d = S.dict;
+  if (!d){ keyboardFallback(voiceReady ? null : 'Voice is still starting up… meanwhile you can use the mic on your keyboard.'); return; }
+  if (listening){ d.stop().catch(()=>{}); return; }
+  baseText = $('#order').value.trim();
+  d.start().catch(e => {
+    const code = e && e.code;
+    if (code === 'stopped') return;
+    if (code === 'unavailable' || code === 'not_granted') { keyboardFallback(END_MSG[code]); return; }
+    hint(END_MSG[code] || 'Couldn’t start the mic. Tap it again.');
+  });
+});
+hint('Checking whether voice works here…');
+const hasClaude = !!(window.claude && window.claude.use);
+if (hasClaude){
+  window.claude.use('dictation').then(d => {
+    voiceReady = true;
+    if (!d){ mic.classList.add('kb'); mic.setAttribute('aria-label','Dictate with your keyboard'); hint(KEYBOARD_TIP); return; }
+    S.dict = d; hint('Tap the mic, say the order, tap again to make the ticket.');
+    d.onPartial(({text}) => { if (text) $('#order').value = (baseText ? baseText+' ' : '') + text.trim(); });
+    d.onFinal(({text}) => { baseText = (baseText + text).trim(); $('#order').value = baseText; });
+    d.onState(({state, reason}) => {
+      listening = state === 'listening' || state === 'starting';
+      mic.classList.toggle('live', state === 'listening');
+      mic.setAttribute('aria-label', listening ? 'Stop listening' : 'Speak the order');
+      if (state === 'starting') setStatus('Starting the mic…');
+      else if (state === 'listening') setStatus('Listening… speak the order, then tap the mic.');
+      else if (state === 'finishing') setStatus('Finishing…');
+      else if (state === 'idle'){
+        setStatus('');
+        if (reason === 'stopped' || reason === 'viewer_stopped'){ const v = $('#order').value.trim(); if (v){ makeTicket(v, {smart:true}); $('#order').value=''; baseText=''; } else hint('I didn’t catch anything. Tap the mic and speak a little closer.'); }
+        else if (reason && END_MSG[reason]) hint(END_MSG[reason]);
+        else if (reason) hint(END_MSG.upstream_error);
+      }
+    });
+  }).catch(() => { voiceReady = true; hint(KEYBOARD_TIP); });
+  window.claude.use('sample').then(s => { S.sample = s; if (!s) $('#ask').hidden = true; }).catch(()=>{ $('#ask').hidden = true; });
+} else { voiceReady = true; hint(KEYBOARD_TIP); $('#ask').hidden = true; }
+})();
+</script>
+
+</body></html>
