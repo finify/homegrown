@@ -220,6 +220,22 @@ html body #dm .dmRespRow:has(> .dmRespColsWrapper .dmStoreCart) .dmRespCol {
   padding: 0 !important;
 }
 html body #dm .dmRespRow:has(> .dmRespColsWrapper .dmStoreCart) .dmRespCol:has(.dmStoreSearch) { flex: 1 1 auto; }
+/* Whatever box holds the cart (the editor sometimes wraps it, e.g. when the column is edited)
+   keeps Account and the cart side by side, and the cart's column can't be squeezed */
+html body #dm .dmRespRow:has(> .dmRespColsWrapper .dmStoreCart) .dmRespCol:has(.dmStoreCart) { flex: 0 0 auto !important; max-width: none !important; width: auto !important; }
+html body #dm .dmRespRow:has(> .dmRespColsWrapper .dmStoreCart) :is(div, p, span):has(> .dmStoreCart):not(.dmRespColsWrapper) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body #dm .dmRespRow:has(> .dmRespColsWrapper .dmStoreCart) .dmRespCol:has(.dmStoreCart).dmNewParagraph { font-size: 16px !important; line-height: 1 !important; text-align: right !important; }
+html body #dm .dmRespRow:has(> .dmRespColsWrapper .dmStoreCart) .shg-account + .shg-account { display: none !important; }
 
 /* Search: a pill with the leaf corner */
 html body #dm .dmStoreSearch.dmStoreSearch {

@@ -1,0 +1,16 @@
+/* =====================================================================
+   FLEXIBLE CARD ROWS (desktop): add a column in the editor and the row makes room for it.
+   Rows of equal cards (group cards, photo pairs, supporter cards…) used a fixed number across;
+   now they share the width between however many columns there are (at least 240px each),
+   so 3 cards still sit 3 across, and a 4th makes it 4 across instead of dropping to a new line.
+   Tablet and phone layouts are unchanged.
+   ===================================================================== */
+@media screen and (min-width: 1025px) {
+  html body #dm .dmRespRowsWrapper :is(.shg-grp__groups, .shg-grp__photos, .shg-thanks__more, .shg-yif__photos, .shg-wo__groups, .shg-day__quotes, .shg-day__why, .shg-day__support).dmRespRow > .dmRespColsWrapper.dmRespColsWrapper {
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)) !important;
+  }
+  /* Lists of cards inside one column ("What you'll learn"): copy a card and it joins the row */
+  html body #dm .dmRespRowsWrapper :is(.shg-grp__learn-list).dmRespCol.dmRespCol {
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)) !important;
+  }
+}

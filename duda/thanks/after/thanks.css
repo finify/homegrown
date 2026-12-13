@@ -295,3 +295,7 @@ html #dm .shg-thanks.shg-thanks .shg-thanks__cta a:focus-visible { outline-color
   html #dm .shg-thanks.shg-thanks .shg-thanks__cta-actions .dmNewParagraph,
   html #dm .shg-thanks.shg-thanks .dmNewParagraph.shg-thanks__button a { width: 100% !important; justify-content: center; }
 }
+/* The closing panel's line keeps its larger size on phones too */
+@media screen and (max-width: 767px) {
+  html #dm .shg-thanks.shg-thanks .shg-thanks__cta .dmNewParagraph.shg-thanks__body { font-size: 20px !important; }
+}

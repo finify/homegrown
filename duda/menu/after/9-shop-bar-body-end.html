@@ -44,7 +44,9 @@
       if (!search.getAttribute('aria-label')) search.setAttribute('aria-label', 'Search the shop');
     }
 
-    var a = document.createElement('a');
+    // Reuse an Account link already in the page (one the editor saved), so there's never a second one
+    var a = document.querySelector('.dmRespRow .shg-account');
+    if (a) { a.parentNode.removeChild(a); } else { a = document.createElement('a'); }
     a.className = 'shg-account';
     a.href = '/store/account';
     a.innerHTML = ICON + '<span>Account</span>';
