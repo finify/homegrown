@@ -2,6 +2,7 @@
 
   duda/beekeeping/after/beekeeping-group.html
   duda/garden-group/after/garden-group.html
+  duda/fruit-veg-group/after/fruit-vegetables-group.html
   duda/groups/group.css (built into base.css)
 
 Words come from each old page; nothing new is promised. Run: python3 scripts/duda-group-html.py
@@ -11,7 +12,7 @@ import glob, pathlib, random, re, urllib.parse
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 C = 'https://irp.cdn-website.com/0432dc74/dms3rep/multi/'
 FULL = 'large-12 medium-12 small-12'
-OUTS = [ROOT / 'duda/beekeeping/after/beekeeping-group.html', ROOT / 'duda/garden-group/after/garden-group.html']
+OUTS = [ROOT / 'duda/beekeeping/after/beekeeping-group.html', ROOT / 'duda/garden-group/after/garden-group.html', ROOT / 'duda/fruit-veg-group/after/fruit-vegetables-group.html']
 taken = set()
 for f in glob.glob(str(ROOT / 'duda/**/*.html'), recursive=True):
     if pathlib.Path(f) not in OUTS:
@@ -79,6 +80,21 @@ PAGES = [
                 'A colour for every month is one of the main aims of the group, as well as adding not just sights to the garden, but smells and sounds too, for a complete sensory experience.']),
        info=['We meet every Wednesday at 1pm.', 'Run by our RHS Gold Medal winning gardener, Gary Hillery.', 'We work on our own border and on borders in Thompson Park.'],
        more=['history', 'bee', 'veg']),
+  dict(gid='veg', out=OUTS[2], seed=1302, slug='/fruit-vegetables-group', name='FRUIT AND VEGETABLES GROUP',
+       title='Fruit and vegetables group', lead='Learn to grow your own fruit and vegetables, every Monday from 10am to 12 noon.',
+       chips=['Mondays, 10am to 12 noon', 'Beginners and seasoned gardeners welcome', 'Wear stout footwear and gloves'],
+       hero=('20230522_115601--281-29-11c20b21-297c9d0e-5a74a4e1.jpg', 'Someone working among young tomato plants tied to tall canes in a polytunnel, with hanging baskets overhead.'),
+       about_h='“I can do that.”',
+       about=['Our thriving gardening group meets every Monday at 10am with one mission: to provide fresh, healthy, natural produce. It’s a wonderful opportunity to gain the knowledge and skills to grow your own fruit and vegetables.',
+              'Our purpose is simple yet powerful: we want everyone to leave the group with the confidence and belief that “I can do that.” Whether you’re a seasoned gardener or just starting, our sessions are designed to give you the expertise to nurture your own garden.'],
+       learn=[('maintain', 'Propagating fruit and vegetables'), ('succession', 'Succession planting for continuous harvests'),
+              ('pests', 'Effective pest and disease control'), ('water', 'Proper feeding and watering'), ('propagate', 'Pruning, to keep plants healthy and productive')],
+       photos=[('20230522_113141-8d0bb07d-e5602a81-f6f71114.jpg', 'Five members of the group standing by a raised bed, one watering the young plants with a hose.'),
+               ('20220831_095855.jpg', 'Crates of freshly picked squash, peppers, chard and a pumpkin laid out along a path, with two growers behind.')],
+       feature=('Giving back', ['Our gardening group believes in giving back to the community. Some of the produce we grow is shared with the people who volunteer at Sunderland Home Grown CIC.',
+                'The rest is donated to support Sunderland Soup Kitchen, spreading the goodness of home-grown food to those in need.']),
+       info=['We meet every Monday, 10am to 12 noon.', 'Wear stout footwear and gloves: we’re not afraid to get our hands mucky, and gardening is hands-on!', 'Whether you’re a seasoned gardener or just starting, you’re welcome.'],
+       more=['history', 'bee', 'garden']),
 ]
 
 for pg in PAGES:
@@ -164,6 +180,8 @@ ICONS = {
     'maintain': '<path d="M7 21h10M12 21v-9"/><path d="M12 12C12 8 9.5 6 5 6c0 4 2.5 6 7 6zM12 10c0-3.5 2-6 7-6 0 4-2.5 6-7 6z"/>',
     'propagate': '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>',
     'pests': '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v3l2 2"/>',
+    'succession': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 15h3l-1-1.5M16 15h-3l1 1.5"/>',
+    'water': '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
 }
 CHECK = svg('<path d="M20 6 9 17l-5-5"/>')
 P = 'html #dm .shg-grp.shg-grp'
@@ -189,7 +207,7 @@ css = f'''/* ===================================================================
 
 {P} .dmNewParagraph.shg-grp__eyebrow {{ display: inline-flex !important; align-items: center; gap: 10px; color: var(--shg-forest) !important; font-size: 16px !important; font-weight: 700 !important; }}
 {P} .dmNewParagraph.shg-grp__eyebrow::before {{ content: ""; width: 12px; height: 12px; flex: none; background: var(--shg-accent); border-radius: 0 100% 0 100%; }}
-{P} .dmNewParagraph.shg-grp__eyebrow--light {{ color: var(--shg-accent) !important; }}
+{P} .dmNewParagraph.shg-grp__eyebrow--light {{ color: var(--shg-accent-pale) !important; }}
 {P} .dmRespCol > .dmNewParagraph.shg-grp__eyebrow + .dmNewParagraph {{ margin-top: 14px !important; }}
 {P} .dmNewParagraph.shg-grp__title {{ display: block !important; color: var(--shg-forest) !important; font-size: clamp(2.8rem, 6vw, 5.5rem) !important; font-weight: 800 !important; line-height: 1 !important; letter-spacing: -0.035em !important; }}
 {P} .dmNewParagraph.shg-grp__h2 {{ display: block !important; color: var(--shg-forest) !important; font-size: clamp(2rem, 3.6vw, 3.25rem) !important; font-weight: 800 !important; line-height: 1.05 !important; letter-spacing: -0.025em !important; }}
@@ -301,6 +319,9 @@ css += f'''
 /* Accent colour per group */
 html #dm .shg-grp.shg-grp--bee {{ --shg-accent: #E9B82B; --shg-accent-pale: #FBF1CF; --shg-accent-ink: #8A6A12; }}
 html #dm .shg-grp.shg-grp--garden {{ --shg-accent: #3DB82A; --shg-accent-pale: #E3F2DC; --shg-accent-ink: #2F7D32; }}
+html #dm .shg-grp.shg-grp--veg {{ --shg-accent: #D9734A; --shg-accent-pale: #FBE6DC; --shg-accent-ink: #934F4E; }}
+/* Five "What you'll learn" cards sit five across on wide screens */
+@media screen and (min-width: 1025px) {{ {P} .dmRespCol.shg-grp__learn-list:has(> .dmNewParagraph:nth-child(5)) {{ grid-template-columns: repeat(5, minmax(0, 1fr)); }} }}
 /* A feature panel (e.g. "The changing seasons") */
 {P} > .shg-grp__feature {{ margin-top: 112px !important; }}
 {P} .shg-grp__feature .dmRespColsWrapper {{ grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 72px; align-items: center; padding: 64px !important; border-radius: 3rem 0.5rem !important; background: var(--shg-accent-pale) !important; }}
