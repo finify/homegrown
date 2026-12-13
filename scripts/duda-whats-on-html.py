@@ -74,7 +74,7 @@ groups_head = row('shg-wo__head shg-wo__head--groups',
         text('shg-wo__lead-dark', 'Groups that meet through the year. Ask us about joining.')))
 groups = row('shg-wo__groups',
     group('Fruit and vegetables group', 'Every Monday, 10am to 12 noon', 'Learn to grow your own fruit and vegetables alongside our team.', '/fruit-vegetables-group', 'More about the group'),
-    group('Beekeeping group', 'Ask us for dates', 'Learn how to look after our hives.', '/contact', 'Ask about joining'),
+    group('Beekeeping group', 'Every Monday, 1pm', 'Learn how to look after our hives.', '/contact', 'Ask about joining'),
     group('Local history and heritage group', 'Twice a month', 'Explore the history and heritage of Southwick and Thompson Park.', '/contact', 'Ask about joining'))
 
 cta = row('shg-wo__cta',
