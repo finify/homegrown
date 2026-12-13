@@ -4,7 +4,7 @@
 
 ## Install
 1. Open the **Beekeeping group** page in Developer Mode, select all its HTML, delete it and paste `after/beekeeping-group.html`.
-2. Nothing to link: the styles are in `base.css`, already linked site-wide.
+2. Nothing to link: the styles are in `base.css`, already linked site-wide. They're shared with the Garden group page (`duda/groups/group.css`, made by `scripts/duda-group-html.py`), with a honey accent here. If you pasted an earlier version of this page, paste this one again: its class names changed when the template became shared.
 3. Preview desktop, tablet and phone, then **Publish**.
 
 ## What's on the page
