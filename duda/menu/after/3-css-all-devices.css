@@ -192,9 +192,25 @@ html #dm .shg-header.shg-header nav.main-navigation.unifiednav .unifiednav__cont
   display: none;
   flex-direction: column;
 }
-html #dm .shg-header.shg-header nav.main-navigation.unifiednav .unifiednav__container:not([data-depth]) > .unifiednav__item-wrap:is(:hover, :focus-within) > .unifiednav__container[data-depth] {
-  display: flex;
+/* Open on hover, on keyboard focus, or when clicked (site.js sets aria-expanded). !important and the
+   extra class so it beats the older copy of this CSS pasted into Duda's CSS panel, which hides drop-downs with !important. */
+html body #dm .shg-header.shg-header.shg-header nav.main-navigation.unifiednav .unifiednav__container:not([data-depth]) > .unifiednav__item-wrap:is(:hover, :focus-within, [aria-expanded="true"]):not([data-shg-closed]) > .unifiednav__container[data-depth] {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
 }
+/* An invisible bridge, so the menu doesn't close while the pointer moves down onto it */
+html #dm .shg-header.shg-header nav.main-navigation.unifiednav .unifiednav__container[data-depth]::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: -12px; height: 12px;
+}
+html #dm .shg-header.shg-header nav.main-navigation.unifiednav .unifiednav__container:not([data-depth]) > .unifiednav__item-wrap > .unifiednav__container[data-depth] { margin-top: 6px !important; }
+/* The arrow on a menu item with a drop-down turns when it's open; no arrows on items without one */
+html #dm .shg-header.shg-header nav.main-navigation.unifiednav .unifiednav__item:not(.unifiednav__item_has-sub-nav) > .nav-item-text > .icon { display: none !important; }
+html #dm .shg-header.shg-header nav.main-navigation.unifiednav .unifiednav__item_has-sub-nav > .nav-item-text > .icon { display: inline-block !important; margin-left: 6px; transition: transform .2s ease; }
+html #dm .shg-header.shg-header nav.main-navigation.unifiednav .unifiednav__item-wrap:is(:hover, :focus-within, [aria-expanded="true"]) > .unifiednav__item_has-sub-nav > .nav-item-text > .icon { transform: rotate(180deg); }
 html #dm .shg-header.shg-header nav.main-navigation.unifiednav .unifiednav__container[data-depth] {
   background-color: #fff !important;
   border-radius: var(--shg-leaf-corner);

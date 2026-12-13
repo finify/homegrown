@@ -1,0 +1,49 @@
+<!--
+  SUNDERLAND HOME GROWN REDESIGN: DESKTOP MENU DROP-DOWNS
+  Where: already included in site.js (styles in header.css).
+  What:  a top menu item with sub-pages (e.g. Shop > Christmas, Workshops) opens on hover or
+         keyboard focus (CSS), and also on click/tap: Duda gives such an item the address "#",
+         so a click toggles its list instead of doing nothing. Esc, or clicking elsewhere, closes it.
+-->
+<script>
+(function () {
+  var SEL = '.shg-header nav.unifiednav .unifiednav__container:not([data-depth]) > .unifiednav__item-wrap';
+  function closeAll(except) {
+    document.querySelectorAll(SEL + '[aria-expanded="true"]').forEach(function (li) {
+      if (li !== except) li.setAttribute('aria-expanded', 'false');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest(SEL + ' > a.unifiednav__item_has-sub-nav');
+    if (!a) {
+      if (!(e.target.closest && e.target.closest('.unifiednav__container[data-depth]'))) closeAll(null);
+      return;
+    }
+    var li = a.parentElement;
+    var href = a.getAttribute('href') || '';
+    // A parent that is a real page still opens normally on a second click
+    if (href !== '#' && href !== '' && li.getAttribute('aria-expanded') === 'true') return;
+    e.preventDefault();
+    li.removeAttribute('data-shg-closed');
+    var open = li.getAttribute('aria-expanded') !== 'true';
+    closeAll(li);
+    li.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var openLi = document.querySelector(SEL + '[aria-expanded="true"]') || (document.activeElement && document.activeElement.closest && document.activeElement.closest(SEL)) || document.querySelector(SEL + ':hover');
+    if (!openLi) return;
+    openLi.setAttribute('aria-expanded', 'false');
+    openLi.setAttribute('data-shg-closed', '');  // stays shut while focus/pointer are still on it
+    var a = openLi.querySelector('a'); if (a) a.focus();
+  });
+  document.addEventListener('mouseout', function (e) { var li = e.target.closest && e.target.closest(SEL); if (li && !li.contains(e.relatedTarget)) li.removeAttribute('data-shg-closed'); });
+  document.addEventListener('focusout', function (e) { var li = e.target.closest && e.target.closest(SEL); if (li && !li.contains(e.relatedTarget)) li.removeAttribute('data-shg-closed'); });
+  // Sub-menu links: reachable with Tab once the menu is open
+  document.addEventListener('focusin', function (e) {
+    var li = e.target.closest && e.target.closest(SEL);
+    if (!li) return;
+    li.querySelectorAll('.unifiednav__container[data-depth] a[tabindex="-1"]').forEach(function (s) { s.setAttribute('tabindex', '0'); });
+  });
+})();
+</script>

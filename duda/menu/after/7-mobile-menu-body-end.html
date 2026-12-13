@@ -97,6 +97,22 @@
   }
   .shg-m-panel nav a[href*="day-opportunities"]::before { background: #E9B82B; }
   .shg-m-panel nav a[aria-current="page"] { background: #1F4D2E; }
+  /* A menu item with sub-pages (e.g. Shop): opens a short list underneath */
+  .shg-m-parent {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    min-height: 56px; padding: 0 12px; border: 0; border-radius: 1.5rem 0.25rem;
+    background: transparent; color: #fff; text-align: left; cursor: pointer;
+    font: 700 26px/1.15 var(--shg-font, system-ui, sans-serif);
+  }
+  .shg-m-parent::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 0 100% 0 100%; background: #3DB82A; }
+  .shg-m-chev { width: 12px; height: 12px; margin-left: auto; margin-right: 6px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg) translate(-3px, -3px); transition: transform .2s ease; }
+  .shg-m-parent[aria-expanded="true"] .shg-m-chev { transform: rotate(-135deg) translate(-3px, -3px); }
+  .shg-m-parent:focus-visible { outline: 3px solid #E9B82B; outline-offset: 2px; }
+  .shg-m-sub { margin: 4px 0 10px 38px !important; padding: 4px 0 4px 12px !important; border-left: 2px solid rgba(255, 255, 255, 0.18); }
+  .shg-m-panel nav .shg-m-sub a { min-height: 48px; font-size: 20px; font-weight: 600; }
+  .shg-m-panel nav .shg-m-sub a::before { width: 10px; height: 10px; background: #E3F2DC; }
+  html.shg-m-tablet .shg-m-parent { min-height: 64px; font-size: 32px; }
+  html.shg-m-tablet .shg-m-panel nav .shg-m-sub a { font-size: 24px; }
   .shg-m-actions { display: grid; gap: 12px; margin-top: 32px; }
   .shg-m-btn {
     display: flex; align-items: center; justify-content: center;
@@ -216,12 +232,24 @@
         var textNode = row.querySelector('.nav-item-text, .navItemText') || a;
         var text = textNode.textContent.replace(/\s+/g, ' ').trim();
         var href = a.getAttribute('href');
-        if (isPlaceholder(text) || isPlaceholder(href)) continue;
+        // Sub-pages (a drop-down in the desktop menu, e.g. Shop > Christmas, Workshops)
+        var kids = [];
+        row.querySelectorAll(':scope > ul > li').forEach(function (sub) {
+          var sa = sub.querySelector('a');
+          if (!sa || isPlaceholder(sa.getAttribute('href'))) return;
+          var st = (sub.querySelector('.nav-item-text, .navItemText') || sa).textContent.replace(/\s+/g, ' ').trim();
+          if (!st || isPlaceholder(st)) return;
+          kids.push({ text: st, href: sa.getAttribute('href'), target: sa.getAttribute('target'),
+            current: sa.classList.contains('dmNavItemSelected') || sa.getAttribute('aria-current') === 'page' });
+        });
+        if (isPlaceholder(text) || (isPlaceholder(href) && !kids.length)) continue;
         out.push({
           text: text,
-          href: href,
+          href: isPlaceholder(href) || href === '#' ? null : href,
           target: a.getAttribute('target'),
-          current: row.classList.contains('dmNavItemSelected') || a.classList.contains('dmNavItemSelected') || a.getAttribute('aria-current') === 'page',
+          kids: kids,
+          current: row.classList.contains('dmNavItemSelected') || a.classList.contains('dmNavItemSelected') || a.getAttribute('aria-current') === 'page' ||
+            kids.some(function (k) { return k.current; }),
         });
       }
       return out;
@@ -236,6 +264,32 @@
       items.forEach(function (it, i) {
         var li = el('li');
         li.style.transitionDelay = (0.04 * i + 0.05) + 's';
+        if (it.kids && it.kids.length) {
+          // A parent with sub-pages: a button that opens its list
+          var subId = 'shg-m-sub-' + i;
+          var btn = el('button', { type: 'button', class: 'shg-m-parent', 'aria-expanded': it.current ? 'true' : 'false', 'aria-controls': subId });
+          btn.appendChild(document.createTextNode(it.text));
+          btn.appendChild(el('span', { class: 'shg-m-chev', 'aria-hidden': 'true' }));
+          var sub = el('ul', { class: 'shg-m-sub', id: subId });
+          if (!it.current) sub.hidden = true;
+          var subs = (it.href ? [{ text: it.text, href: it.href, target: it.target }] : []).concat(it.kids);
+          subs.forEach(function (k) {
+            var sl = el('a', { href: k.href });
+            if (k.target) sl.setAttribute('target', k.target);
+            if (k.current) sl.setAttribute('aria-current', 'page');
+            sl.textContent = k.text;
+            var sli = el('li'); sli.appendChild(sl); sub.appendChild(sli);
+          });
+          btn.addEventListener('click', function () {
+            var open = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', String(open));
+            sub.hidden = !open;
+          });
+          li.appendChild(btn);
+          li.appendChild(sub);
+          list.appendChild(li);
+          return;
+        }
         var link = el('a', { href: it.href });
         if (it.target) link.setAttribute('target', it.target);
         if (it.current) link.setAttribute('aria-current', 'page');
