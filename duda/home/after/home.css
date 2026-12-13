@@ -259,19 +259,21 @@ html #dm .shg-home.shg-home .dmNewParagraph.shg-home__video-link { margin-top: 2
 html #dm .shg-home.shg-home .dmNewParagraph.shg-home__video-link a {
   display: inline-flex !important;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 14px;
+  min-height: 48px;
   color: #fff !important;
-  font-size: 16px !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
   text-decoration-color: rgba(255, 255, 255, 0.6) !important;
 }
 html #dm .shg-home.shg-home .dmNewParagraph.shg-home__video-link a::before {
   content: "";
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23173A22' d='M9 6.5v11a.8.8 0 0 0 1.2.7l8.6-5.5a.8.8 0 0 0 0-1.4L10.2 5.8A.8.8 0 0 0 9 6.5z'/%3E%3C/svg%3E") center / 16px no-repeat;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23173A22' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / 24px no-repeat;
 }
 
 /* =====================================================================
@@ -747,3 +749,15 @@ html #dm .shg-home.shg-home .shg-home__day-cta-img img { display: block; width: 
   html #dm .shg-home.shg-home .shg-home__day-cta-img img { aspect-ratio: 4 / 3; border-radius: 1.75rem 0.375rem !important; }
 }
 html #dm .shg-home.shg-home .shg-home__day-cta-text > .dmNewParagraph.shg-home__day-cta-lead { max-width: 100% !important; padding-right: max(0px, calc(100% - 40ch)) !important; }
+
+/* Hero spacing (the hero's general "no gap between text blocks" rule mustn't remove these) */
+html #dm .shg-home.shg-home .shg-home__hero-inner > .dmNewParagraph.shg-home__lead { margin-top: 28px !important; }
+html #dm .shg-home.shg-home .shg-home__hero-inner > .dmNewParagraph.shg-home__button { margin-top: 40px !important; }
+html #dm .shg-home.shg-home .shg-home__hero-inner > .dmNewParagraph.shg-home__video-link { margin-top: 28px !important; }
+@media screen and (max-width: 767px) {
+  html #dm .shg-home.shg-home .shg-home__hero-inner > .dmNewParagraph.shg-home__lead { margin-top: 20px !important; }
+  html #dm .shg-home.shg-home .shg-home__hero-inner > .dmNewParagraph.shg-home__button { margin-top: 24px !important; }
+  html #dm .shg-home.shg-home .shg-home__hero-inner > .dmNewParagraph.shg-home__video-link { margin-top: 20px !important; }
+  html #dm .shg-home.shg-home .dmNewParagraph.shg-home__video-link a { font-size: 17px !important; }
+  html #dm .shg-home.shg-home .dmNewParagraph.shg-home__video-link a::before { width: 42px; height: 42px; }
+}

@@ -4,7 +4,9 @@
          If you paste instead of linking, add this to Site Settings > Body end HTML.
   What:  a row with the class  shg-video-hero  plays a YouTube video, muted and looping,
          behind its content. The video is the first YouTube link inside the row (on the Home page,
-         the "Watch our film" link), so changing that link in the editor changes the video.
+         the "Watch our film" link), so changing that link in the editor changes the video. If the
+         Home hero has no YouTube link (it was changed to "Where to find us"), it plays our film
+         (aIMDsVXcNeE) anyway; change HOME_VIDEO below to change it.
          - The photo in the row shows first, and stays if the video can't play.
          - A Pause / Play button sits in the corner (people must be able to stop moving video).
          - No autoplay for people who have asked their device to reduce motion, or who are on
@@ -58,6 +60,7 @@
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'
   };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var HOME_VIDEO = 'aIMDsVXcNeE'; // Sunderland Home Grown film with The Big Issue
   function youtubeId(url) {
     var m = /(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/.exec(url || '');
     return m ? m[1] : null;
@@ -71,6 +74,8 @@
     if (row.getAttribute('data-shg-video')) return;
     var link = row.querySelector('.shg-video-link a[href*="youtu"], a[href*="youtube.com"], a[href*="youtu.be"]');
     var id = link && youtubeId(link.getAttribute('href'));
+    // The Home page hero keeps our film even when its link has been changed (e.g. to "Where to find us")
+    if (!id) id = row.getAttribute('data-shg-video-id') || (row.classList.contains('shg-home__hero') ? HOME_VIDEO : null);
     if (!id) return;
     row.setAttribute('data-shg-video', id);
 
