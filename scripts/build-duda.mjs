@@ -19,6 +19,7 @@ const read = (p) => readFileSync(new URL(`../duda/${p}`, import.meta.url), 'utf8
 // The reusable picture gallery section goes at the END of every page stylesheet, so it looks the same
 // whichever file loads last on a page.
 const GALLERY_SECTION = '\n/* ===== Picture gallery section (any page) ===== */\n' + read('gallery-section/after/gallery-section.css')
+  + '\n/* ===== Photo Gallery widget as cards (any page but Gallery) ===== */\n' + read('gallery-section/after/photo-gallery-cards.css')
 const out = (name, text) => {
   // Page CSS: text styling on text widgets gives way to changes made in the editor (see editable-css.mjs).
   // The site-wide header, footer and shop bar stay design-locked, so stray formatting can't spoil them.

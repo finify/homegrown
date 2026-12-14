@@ -1,5 +1,21 @@
 # Picture gallery section (drop into any page)
 
+## Easiest: the editor's own Photo Gallery widget
+Drag a **Photo Gallery** widget into any page (except the Gallery page) and it automatically takes this design:
+- cards with the photo, title, description and a "→" link;
+- sliding sideways with arrows (3 in view on desktop, 2 on tablet, swipe on phones);
+- the full-size viewer with a close button.
+
+To add photos, click the gallery and choose **Add images**; you can pick several at once. In each image's settings:
+- **Title** and **Description** become the card's text;
+- the **Button** with a link becomes the card's "→" link (a button with no link isn't shown).
+
+Photos without any text show as picture-only cards.
+
+The **Gallery page** keeps its own photo grid, and the What's On workshop list keeps its own cards: the design is chosen by the page. Styles: `after/photo-gallery-cards.css`; the slider and arrows are in `site.js`.
+
+## The column version (below)
+
 An editable gallery of picture cards: photo, title, caption and an optional link. It matches the site design, slides sideways on phones, and opens each photo full size with a close button.
 
 ## Add it to a page

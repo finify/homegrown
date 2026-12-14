@@ -1,54 +1,100 @@
 <!--
   SUNDERLAND HOME GROWN REDESIGN: PICTURE GALLERY SLIDER ARROWS
   Where: already included in site.js.
-  What:  every picture gallery section (row with the class shg-gal) slides sideways. This adds
-         previous / next buttons for mouse and keyboard users: each press moves one card, and a
+  What:  picture galleries slide sideways:
+           - the picture gallery section (a row with the class shg-gal, cards made of columns);
+           - any Photo Gallery widget on a page other than the Gallery page (and not the What's On list).
+         This adds previous / next buttons for mouse and keyboard users: each press moves one card, and a
          button hides at either end (and both hide when all the cards fit). Phones swipe instead.
+         For Photo Gallery widgets it also keeps the photos in the gallery's order and loads the photos
+         Duda holds back for "View more" (all of them are in the slider).
 -->
 <script>
 (function () {
-  function setup(row) {
-    var track = row.querySelector(':scope > .dmRespColsWrapper');
-    if (!track || row.querySelector(':scope > .shg-gal__nav')) return;
+  var PHOTO = '.dmPhotoGallery';
+  function photoSlider(g) {
+    return !g.closest('.shg-wo__list') && !document.querySelector('.dmRespRowsWrapper > .shg-gallery__hero');
+  }
+  function prepPhotos(g) {
+    g.querySelectorAll('.photoGalleryThumbs').forEach(function (li) {
+      var idx = li.getAttribute('data-index');
+      if (idx !== null && li.style.order !== idx) li.style.order = idx;
+      var img = li.querySelector('.image-container img');
+      if (img && !img.getAttribute('src') && img.getAttribute('data-src')) img.setAttribute('src', img.getAttribute('data-src'));
+    });
+  }
+  function setup(box, findTrack) {
+    if (box.shgSlider) { box.shgSlider(); return; }
+    var target = null, idle, prev, next;
+    function track() { return findTrack(box); }
     function btn(dir, label) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'shg-gal__nav shg-gal__nav--' + dir;
       b.setAttribute('aria-label', label);
       b.addEventListener('click', function () {
-        var card = track.querySelector('.dmRespCol');
-        var step = card ? card.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0) : track.clientWidth;
-        var max = track.scrollWidth - track.clientWidth;
+        var t = track(); if (!t) return;
+        var card = t.querySelector('.dmRespCol, .photoGalleryThumbs');
+        var step = card ? card.getBoundingClientRect().width + (parseFloat(getComputedStyle(t).columnGap) || 0) : t.clientWidth;
+        var max = t.scrollWidth - t.clientWidth;
         // Quick repeat presses carry on from where the slide is heading, not where it is now
-        var from = target !== null ? target : track.scrollLeft;
+        var from = target !== null ? target : t.scrollLeft;
         target = Math.max(0, Math.min(max, Math.round(from / step) * step + (dir === 'next' ? step : -step)));
-        track.scrollTo({ left: target, behavior: 'smooth' });
+        t.scrollTo({ left: target, behavior: 'smooth' });
         prev.hidden = target <= 4; next.hidden = target >= max - 4;
       });
-      row.appendChild(b);
       return b;
     }
-    var target = null, idle;
-    var prev = btn('prev', 'Previous pictures'), next = btn('next', 'Next pictures');
+    prev = btn('prev', 'Previous pictures');
+    next = btn('next', 'Next pictures');
     function update() {
-      var max = track.scrollWidth - track.clientWidth - 4;
-      prev.hidden = track.scrollLeft <= 4;
-      next.hidden = track.scrollLeft >= max;
+      var t = track();
+      if (!prev.parentNode) box.appendChild(prev);
+      if (!next.parentNode) box.appendChild(next);
+      if (!t) { prev.hidden = next.hidden = true; return; }
+      if (!t.shgWatched) {
+        t.shgWatched = true;
+        t.addEventListener('scroll', function () {
+          clearTimeout(idle);
+          idle = setTimeout(function () { target = null; update(); }, 160);
+          if (target === null) window.requestAnimationFrame(update);
+        }, { passive: true });
+        t.querySelectorAll('img').forEach(function (i) { i.addEventListener('load', update); });
+      }
+      var max = t.scrollWidth - t.clientWidth - 4;
+      // Phones: let the slider take sideways swipes (the side menu skips data-snap-ignore)
+      if (max > 0) t.setAttribute('data-snap-ignore', 'true');
+      prev.hidden = t.scrollLeft <= 4;
+      next.hidden = t.scrollLeft >= max;
       // Centre the arrows on the photos
-      var img = track.querySelector('.imageWidget');
-      if (img) row.style.setProperty('--shg-gal-navy', (img.getBoundingClientRect().top - row.getBoundingClientRect().top + img.offsetHeight / 2) + 'px');
+      var img = t.querySelector('.imageWidget, .image-container');
+      if (img) box.style.setProperty('--shg-gal-navy', (img.getBoundingClientRect().top - box.getBoundingClientRect().top + img.offsetHeight / 2) + 'px');
     }
-    track.addEventListener('scroll', function () {
-      clearTimeout(idle);
-      idle = setTimeout(function () { target = null; update(); }, 160);
-      if (target === null) window.requestAnimationFrame(update);
-    }, { passive: true });
+    box.shgSlider = update;
     window.addEventListener('resize', update);
     window.addEventListener('load', update);
-    track.querySelectorAll('img').forEach(function (i) { i.addEventListener('load', update); });
     update();
   }
-  function init() { document.querySelectorAll('.dmRespRow.shg-gal').forEach(setup); }
+  function init() {
+    document.querySelectorAll('.dmRespRow.shg-gal').forEach(function (row) {
+      setup(row, function (r) { return r.querySelector(':scope > .dmRespColsWrapper'); });
+    });
+    document.querySelectorAll(PHOTO).forEach(function (g) {
+      if (!photoSlider(g)) return;
+      prepPhotos(g);
+      setup(g, function (x) { return x.querySelector('.layout-container'); });
+      if (!g.shgObserved) {
+        // Duda rebuilds its gallery (on load, resize, "View more"): set it up again when it does
+        g.shgObserved = true;
+        var t;
+        new MutationObserver(function (m) {
+          if (m.every(function (r) { return [].every.call(r.addedNodes, function (n) { return n.classList && n.classList.contains('shg-gal__nav'); }); })) return;
+          clearTimeout(t); t = setTimeout(function () { prepPhotos(g); g.shgSlider(); }, 80);
+        }).observe(g, { childList: true, subtree: true });
+      }
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.addEventListener('load', init);
 })();
 </script>
