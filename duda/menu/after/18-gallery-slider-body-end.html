@@ -1,0 +1,54 @@
+<!--
+  SUNDERLAND HOME GROWN REDESIGN: PICTURE GALLERY SLIDER ARROWS
+  Where: already included in site.js.
+  What:  every picture gallery section (row with the class shg-gal) slides sideways. This adds
+         previous / next buttons for mouse and keyboard users: each press moves one card, and a
+         button hides at either end (and both hide when all the cards fit). Phones swipe instead.
+-->
+<script>
+(function () {
+  function setup(row) {
+    var track = row.querySelector(':scope > .dmRespColsWrapper');
+    if (!track || row.querySelector(':scope > .shg-gal__nav')) return;
+    function btn(dir, label) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shg-gal__nav shg-gal__nav--' + dir;
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', function () {
+        var card = track.querySelector('.dmRespCol');
+        var step = card ? card.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0) : track.clientWidth;
+        var max = track.scrollWidth - track.clientWidth;
+        // Quick repeat presses carry on from where the slide is heading, not where it is now
+        var from = target !== null ? target : track.scrollLeft;
+        target = Math.max(0, Math.min(max, Math.round(from / step) * step + (dir === 'next' ? step : -step)));
+        track.scrollTo({ left: target, behavior: 'smooth' });
+        prev.hidden = target <= 4; next.hidden = target >= max - 4;
+      });
+      row.appendChild(b);
+      return b;
+    }
+    var target = null, idle;
+    var prev = btn('prev', 'Previous pictures'), next = btn('next', 'Next pictures');
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 4;
+      prev.hidden = track.scrollLeft <= 4;
+      next.hidden = track.scrollLeft >= max;
+      // Centre the arrows on the photos
+      var img = track.querySelector('.imageWidget');
+      if (img) row.style.setProperty('--shg-gal-navy', (img.getBoundingClientRect().top - row.getBoundingClientRect().top + img.offsetHeight / 2) + 'px');
+    }
+    track.addEventListener('scroll', function () {
+      clearTimeout(idle);
+      idle = setTimeout(function () { target = null; update(); }, 160);
+      if (target === null) window.requestAnimationFrame(update);
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    track.querySelectorAll('img').forEach(function (i) { i.addEventListener('load', update); });
+    update();
+  }
+  function init() { document.querySelectorAll('.dmRespRow.shg-gal').forEach(setup); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>

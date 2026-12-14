@@ -40,12 +40,52 @@ html body #dm .dmRespRowsWrapper > .dmRespRow:is(.shg-gal, .shg-gal-head) > .dmR
   padding: 0 !important;
 }
 
-/* The cards: 3 across on a full-width desktop row; more cards carry on underneath. In a narrower spot
-   they fit as many as there's room for (each at least 340px wide). */
+/* The cards slide sideways at every size: 3 in view on desktop, 2 on tablet, 1 (with the next
+   peeking in) on phones. Add as many cards as you like; arrows appear when there are more than fit. */
+html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal { position: relative; }
 html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper {
-  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
-  gap: 24px;
+  --shg-gal-gap: 24px;
+  --shg-gal-show: 3;
+  grid-template-columns: none !important;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--shg-gal-show) - 1) * var(--shg-gal-gap)) / var(--shg-gal-show));
+  gap: var(--shg-gal-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  /* room for the cards' shadow and hover lift */
+  padding: 8px 0 48px !important;
+  margin: -8px 0 -48px !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal > .dmRespColsWrapper::-webkit-scrollbar { display: none; }
+html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal > .dmRespColsWrapper > .dmRespCol.shg-gal__item.shg-gal__item { scroll-snap-align: start; }
+
+/* Previous / next arrows (added by site.js; hidden at either end and on phones, where you swipe) */
+html body #dm .dmRespRow.shg-gal .shg-gal__nav {
+  position: absolute;
+  z-index: 3;
+  top: var(--shg-gal-navy, 40%);
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--shg-forest, #173A22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 22px no-repeat;
+  box-shadow: 0 10px 24px -10px rgba(23, 58, 34, 0.7);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: opacity .2s ease, transform .2s ease, background-color .2s ease;
+}
+html body #dm .dmRespRow.shg-gal .shg-gal__nav--prev { left: max(calc(var(--shg-gal-pad) - 26px), calc((100% - 88rem) / 2 + var(--shg-gal-pad) - 26px)); transform: translateY(-50%) scaleX(-1); }
+html body #dm .dmRespRow.shg-gal .shg-gal__nav--next { right: max(calc(var(--shg-gal-pad) - 26px), calc((100% - 88rem) / 2 + var(--shg-gal-pad) - 26px)); }
+html body #dm .dmRespRow.shg-gal .shg-gal__nav:hover { background-color: #0f2a18; }
+html body #dm .dmRespRow.shg-gal .shg-gal__nav:focus-visible { outline: 3px solid var(--shg-leaf, #7DB249) !important; outline-offset: 3px !important; }
+html body #dm .dmRespRow.shg-gal .shg-gal__nav[hidden] { display: none !important; }
+
 html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal > .dmRespColsWrapper > .dmRespCol.shg-gal__item.shg-gal__item {
   display: flex !important;
   flex-direction: column;
@@ -150,12 +190,12 @@ html body #dm .dmRespRow:is(.shg-gal, .shg-gal-head) a:focus-visible { outline: 
   html body #dm .dmRespRow.shg-gal .dmRespCol.shg-gal__item .imageWidget img { transition: none !important; transform: none !important; }
 }
 
-/* Tablet: 2 across */
+/* Tablet: 2 in view */
 @media screen and (max-width: 1024px) {
   html body #dm .dmRespRowsWrapper > .dmRespRow:is(.shg-gal, .shg-gal-head) { --shg-gal-pad: 32px; }
   html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal-head > .dmRespColsWrapper.dmRespColsWrapper { grid-template-columns: minmax(0, 1fr); }
   html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal-head.shg-gal-head { padding-top: 72px !important; }
-  html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper { --shg-gal-show: 2; --shg-gal-gap: 20px; }
   html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal { padding-bottom: 72px !important; }
 }
 
@@ -165,26 +205,15 @@ html body #dm .dmRespRow:is(.shg-gal, .shg-gal-head) a:focus-visible { outline: 
   html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal-head.shg-gal-head { padding-top: 56px !important; padding-bottom: 20px !important; }
   html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal { padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 56px !important; }
   html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper {
-    grid-template-columns: none !important;
-    grid-auto-flow: column;
     grid-auto-columns: 80%;
-    gap: 14px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
+    --shg-gal-gap: 14px;
     scroll-padding: 0 16px;
-    padding: 4px 16px 16px !important;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    padding: 4px 16px 40px !important;
+    margin: 0 0 -24px !important;
   }
-  html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal > .dmRespColsWrapper::-webkit-scrollbar { display: none; }
-  html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal > .dmRespColsWrapper > .dmRespCol.shg-gal__item.shg-gal__item { scroll-snap-align: start; border-radius: 1.5rem 0.375rem !important; }
+  html body #dm .dmRespRow.shg-gal .shg-gal__nav { display: none !important; }
+  html body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal > .dmRespColsWrapper > .dmRespCol.shg-gal__item.shg-gal__item { border-radius: 1.5rem 0.375rem !important; }
   html body #dm .dmRespRow.shg-gal .shg-gal__item > .dmNewParagraph { margin-left: 18px !important; margin-right: 18px !important; }
 }
-html body.dmMobileBody #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper {
-  grid-template-columns: none !important;
-  grid-auto-flow: column;
-  grid-auto-columns: 80%;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-}
+html body.dmMobileBody #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper { grid-auto-columns: 80%; }
+html body.dmMobileBody #dm .dmRespRow.shg-gal .shg-gal__nav { display: none !important; }

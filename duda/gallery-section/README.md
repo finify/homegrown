@@ -17,9 +17,10 @@ An editable gallery of picture cards: photo, title, caption and an optional link
 - **Heading:** edit or delete the heading row. If you delete it, the cards keep their own space above.
 
 ## How it behaves
-- **Desktop:** 3 across. Extra cards carry on underneath in rows of 3. In a narrower spot it fits as many as there's room for.
-- **Tablet:** 2 across.
-- **Phones:** one card at a time with the next peeking in; swipe sideways.
+- **It slides sideways at every size**, however many cards you add:
+  - **Desktop:** 3 in view. Round green arrow buttons move one card at a time; you can also use a trackpad or Shift + mouse wheel. An arrow hides at either end, and both hide if all the cards fit.
+  - **Tablet:** 2 in view, with the same arrows; you can also swipe.
+  - **Phones:** one card with the next peeking in; swipe (no arrows).
 - **Selecting a photo:** it opens full size with its title and caption, "2 of 7", arrows and swipe between photos. Close it with **X**, **Esc** or a tap outside.
 - **A photo linked to a page** in the editor goes to that page instead (and its "expand" mark is hidden).
 - **Several galleries on one page** each open their own set of photos.
@@ -38,6 +39,6 @@ Change or delete them as you like.
 ## Tested
 On the live preview, placed on the Day opportunities page and on the Privacy policy page (not redesigned), at desktop and phone sizes:
 - the layout and no sideways scrolling;
-- a seventh card added;
+- the slider and its arrows (desktop and tablet);
 - the full-size viewer: title and caption, "2 of 7", and Esc closing it;
 - a real swipe on the phone moving the cards.

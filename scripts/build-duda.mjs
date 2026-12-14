@@ -61,6 +61,7 @@ const swipeJs = read('menu/after/14-swipe-body-end.html').match(/<script>([\s\S]
 const growJs = read('menu/after/15-grow-body-end.html').match(/<script>([\s\S]*?)<\/script>/)[1]
 const extJs = read('menu/after/16-external-links-body-end.html').match(/<script>([\s\S]*?)<\/script>/)[1]
 const dropJs = read('menu/after/17-dropdown-body-end.html').match(/<script>([\s\S]*?)<\/script>/)[1]
+const galJs = read('menu/after/18-gallery-slider-body-end.html').match(/<script>([\s\S]*?)<\/script>/)[1]
 
 out('base.css', `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap');\n` + banner('base styles (colours, type, buttons, leaf photos)') +
   `/* Font: Inter. html:root outranks the :root copy pasted into Duda's CSS panel, so no re-paste is needed. */\nhtml:root { --shg-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif !important; }\n` +
@@ -99,4 +100,4 @@ var SHG_IN_EDITOR = /[?&](nee|dm_try_mode|dm_checkSync)=/.test(location.search) 
   /(^|\\s)(dmEditor|editor-mode|dm-editor)(\\s|$)/.test(document.documentElement.className + ' ' + (document.body ? document.body.className : ''));
 if (SHG_IN_EDITOR) { document.documentElement.classList.add('shg-in-editor'); return; }
 ` +
-  leafJs.trim() + '\n' + menuJs.trim() + '\n' + shopBarJs.trim() + '\n' + lightboxJs.trim() + '\n' + videoJs.trim() + '\n' + placesJs.trim() + '\n' + registerJs.trim() + '\n' + swipeJs.trim() + '\n' + growJs.trim() + '\n' + extJs.trim() + '\n' + dropJs.trim() + '\n' + '})();\n')
+  leafJs.trim() + '\n' + menuJs.trim() + '\n' + shopBarJs.trim() + '\n' + lightboxJs.trim() + '\n' + videoJs.trim() + '\n' + placesJs.trim() + '\n' + registerJs.trim() + '\n' + swipeJs.trim() + '\n' + growJs.trim() + '\n' + extJs.trim() + '\n' + dropJs.trim() + '\n' + galJs.trim() + '\n' + '})();\n')
