@@ -18,6 +18,10 @@ import editable from './editable-css.mjs'
 const read = (p) => readFileSync(new URL(`../duda/${p}`, import.meta.url), 'utf8')
 // The reusable picture gallery section goes at the END of every page stylesheet, so it looks the same
 // whichever file loads last on a page.
+// The Beekeeping page pasted before the shared group template still uses the shg-bee… names (same
+// structure). The group styles answer to those names too, so that page keeps its design without re-pasting.
+const toBee = (css) => css.replace(/shg-grp--bee/g, 'shg-bee').replace(/shg-grp/g, 'shg-bee')
+const BEE_OLD = '/* ===== Group page styles for the older Beekeeping page (shg-bee… names) ===== */\n' + toBee(read('groups/group.css'))
 const GALLERY_SECTION = '\n/* ===== Picture gallery section (any page) ===== */\n' + read('gallery-section/after/gallery-section.css')
   + '\n/* ===== Photo Gallery widget as cards (any page but Gallery) ===== */\n' + read('gallery-section/after/photo-gallery-cards.css')
 const out = (name, text) => {
@@ -66,7 +70,7 @@ const galJs = read('menu/after/18-gallery-slider-body-end.html').match(/<script>
 
 out('base.css', `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap');\n` + banner('base styles (colours, type, buttons, leaf photos)') +
   `/* Font: Inter. html:root outranks the :root copy pasted into Duda's CSS panel, so no re-paste is needed. */\nhtml:root { --shg-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif !important; }\n` +
-  [sections['1'], sections['2'], sections['3'], sections['5'], sections['7'], '/* ===== Photo lightbox (site.js) ===== */\n' + lightboxCss, '/* ===== Video background hero (site.js) ===== */\n' + videoCss, '/* ===== Blog: landing page, post lists and single posts ===== */\n' + read('blog/after/blog.css'), '/* ===== Gallery page ===== */\n' + read('gallery/after/gallery.css'), '/* ===== Special thanks page ===== */\n' + read('thanks/after/thanks.css'), '/* ===== How to join: plant grows as you scroll ===== */\n' + read('grow/after/grow.css'), '/* ===== Youth Investment Fund page ===== */\n' + read('youth-investment-fund/after/yif.css'), '/* ===== What\'s On page ===== */\n' + read('whats-on/after/wo.css'), '/* ===== Group pages (Beekeeping, Garden) ===== */\n' + read('groups/group.css'), read('menu/after/flexible-rows.css'), GALLERY_SECTION].join('\n'))
+  [sections['1'], sections['2'], sections['3'], sections['5'], sections['7'], '/* ===== Photo lightbox (site.js) ===== */\n' + lightboxCss, '/* ===== Video background hero (site.js) ===== */\n' + videoCss, '/* ===== Blog: landing page, post lists and single posts ===== */\n' + read('blog/after/blog.css'), '/* ===== Gallery page ===== */\n' + read('gallery/after/gallery.css'), '/* ===== Special thanks page ===== */\n' + read('thanks/after/thanks.css'), '/* ===== How to join: plant grows as you scroll ===== */\n' + read('grow/after/grow.css'), '/* ===== Youth Investment Fund page ===== */\n' + read('youth-investment-fund/after/yif.css'), '/* ===== What\'s On page ===== */\n' + read('whats-on/after/wo.css'), '/* ===== Group pages (Beekeeping, Garden) ===== */\n' + read('groups/group.css'), BEE_OLD, read('menu/after/flexible-rows.css'), GALLERY_SECTION].join('\n'))
 
 out('header.css', banner('header and menus') + [
   sections['4'],

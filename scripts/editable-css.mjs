@@ -73,7 +73,7 @@ const ROW_CLASSES = new Set()
     if (f.isDirectory()) scan(p)
     else if (/\.html$/.test(f.name)) {
       for (const m of fs.readFileSync(p, 'utf8').matchAll(/class="([^"]*\bdmRespRow\b[^"]*)"/g))
-        for (const c of m[1].split(/\s+/)) if (c.startsWith('shg-')) ROW_CLASSES.add(c)
+        for (const c of m[1].split(/\s+/)) if (c.startsWith('shg-')) { ROW_CLASSES.add(c); if (c.startsWith('shg-grp')) ROW_CLASSES.add(c.replace('shg-grp', 'shg-bee')) }
     }
   }
 })(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'duda'))

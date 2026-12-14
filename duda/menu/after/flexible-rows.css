@@ -6,11 +6,11 @@
    Tablet and phone layouts are unchanged.
    ===================================================================== */
 @media screen and (min-width: 1025px) {
-  html body #dm .dmRespRowsWrapper :is(.shg-grp__groups, .shg-grp__photos, .shg-thanks__more, .shg-yif__photos, .shg-wo__groups, .shg-day__quotes, .shg-day__why, .shg-day__support).dmRespRow > .dmRespColsWrapper.dmRespColsWrapper {
+  html body #dm .dmRespRowsWrapper :is(.shg-grp__groups, .shg-grp__photos, .shg-bee__groups, .shg-bee__photos, .shg-thanks__more, .shg-yif__photos, .shg-wo__groups, .shg-day__quotes, .shg-day__why, .shg-day__support).dmRespRow > .dmRespColsWrapper.dmRespColsWrapper {
     grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)) !important;
   }
   /* Lists of cards inside one column ("What you'll learn"): copy a card and it joins the row */
-  html body #dm .dmRespRowsWrapper :is(.shg-grp__learn-list).dmRespCol.dmRespCol {
+  html body #dm .dmRespRowsWrapper :is(.shg-grp__learn-list, .shg-bee__learn-list).dmRespCol.dmRespCol {
     grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)) !important;
   }
 }
