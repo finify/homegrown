@@ -92,6 +92,10 @@
     var col = img.closest('.dmRespCol') || img.parentNode;
     var cap = col && col.querySelector('[class*="caption"]');
     var text = cap ? cap.textContent.replace(/\s+/g, ' ').trim() : '';
+    // Gallery cards: show the card's title with its caption
+    var title = col && col.querySelector('.shg-gal__title');
+    var t = title ? title.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (t) text = text ? t + ' – ' + text : t;
     return text || img.getAttribute('alt') || '';
   }
 

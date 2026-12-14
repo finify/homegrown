@@ -1,0 +1,43 @@
+# Picture gallery section (drop into any page)
+
+An editable gallery of picture cards: photo, title, caption and an optional link. It matches the site design, slides sideways on phones, and opens each photo full size with a close button.
+
+## Add it to a page
+1. Open the page in **Developer Mode** (page HTML).
+2. Paste `after/gallery-section.html` where you want it: between two rows, inside the page's outer `<div class="… dmRespRowsWrapper …">`. It's two rows: an optional heading ("Gallery / Life at Home Grown"), then the cards.
+3. Save. Nothing to link: the styles are in the site's stylesheets, and the full-size viewer is in `site.js`.
+
+**To drag it into other pages:** in the editor, select the section and **save it as a custom section** (do the same for the heading row if you want it). Then drag it in from your saved sections on any page. It works on redesigned pages and on ones that haven't been redesigned.
+
+## Edit it in the editor
+- **Photo:** click it, then Replace. Add a short description of the photo (alt text) for screen readers.
+- **Title, caption and link:** click and type. Change the link's address in the editor's link settings.
+  - To remove a link, delete that text. The card then ends after the caption.
+- **More pictures:** duplicate a card's column, or copy one into the row, then change it. Remove one by deleting its column.
+- **Heading:** edit or delete the heading row. If you delete it, the cards keep their own space above.
+
+## How it behaves
+- **Desktop:** 3 across. Extra cards carry on underneath in rows of 3. In a narrower spot it fits as many as there's room for.
+- **Tablet:** 2 across.
+- **Phones:** one card at a time with the next peeking in; swipe sideways.
+- **Selecting a photo:** it opens full size with its title and caption, "2 of 7", arrows and swipe between photos. Close it with **X**, **Esc** or a tap outside.
+- **A photo linked to a page** in the editor goes to that page instead (and its "expand" mark is hidden).
+- **Several galleries on one page** each open their own set of photos.
+
+## The sample cards
+Six cards using the site's own photos, each linking to a real page:
+- Day opportunities
+- Fruit and vegetables group
+- Beekeeping group
+- Day opportunities (the workshop)
+- What's on (wreaths)
+- Shop
+
+Change or delete them as you like.
+
+## Tested
+On the live preview, placed on the Day opportunities page and on the Privacy policy page (not redesigned), at desktop and phone sizes:
+- the layout and no sideways scrolling;
+- a seventh card added;
+- the full-size viewer: title and caption, "2 of 7", and Esc closing it;
+- a real swipe on the phone moving the cards.
