@@ -217,3 +217,20 @@ html body #dm .dmRespRow:is(.shg-gal, .shg-gal-head) a:focus-visible { outline: 
 }
 html body.dmMobileBody #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper { grid-auto-columns: 80%; }
 html body.dmMobileBody #dm .dmRespRow.shg-gal .shg-gal__nav { display: none !important; }
+
+/* Inside the 123-reg editor the site's scripts don't run (so no arrows), and cards off to the side would
+   be hard to reach. There, show every card in a grid so each one can be edited; preview and the live
+   site slide as normal. (site.js marks the editor with the class shg-in-editor.) */
+html.shg-in-editor body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  grid-template-columns: repeat(var(--shg-gal-show), minmax(0, 1fr)) !important;
+  overflow: visible;
+  scroll-snap-type: none;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+@media screen and (max-width: 767px) {
+  html.shg-in-editor body #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper { grid-template-columns: minmax(0, 1fr) !important; padding: 0 16px !important; }
+}
+html.shg-in-editor body.dmMobileBody #dm .dmRespRowsWrapper > .dmRespRow.shg-gal.shg-gal > .dmRespColsWrapper.dmRespColsWrapper { grid-template-columns: minmax(0, 1fr) !important; padding: 0 16px !important; }

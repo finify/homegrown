@@ -22,6 +22,7 @@ An editable gallery of picture cards: photo, title, caption and an optional link
   - **Tablet:** 2 in view, with the same arrows; you can also swipe.
   - **Phones:** one card with the next peeking in; swipe (no arrows).
 - **Selecting a photo:** it opens full size with its title and caption, "2 of 7", arrows and swipe between photos. Close it with **X**, **Esc** or a tap outside.
+- **In the editor** the cards show in a grid (3 across), with no arrows, so every card can be reached and edited. The site's scripts don't run in the editor, so it doesn't save anything they add to the page. Use **Preview** to see the slider and arrows.
 - **A photo linked to a page** in the editor goes to that page instead (and its "expand" mark is hidden).
 - **Several galleries on one page** each open their own set of photos.
 
