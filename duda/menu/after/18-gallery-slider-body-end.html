@@ -19,6 +19,21 @@
     g.querySelectorAll('.photoGalleryThumbs').forEach(function (li) {
       var idx = li.getAttribute('data-index');
       if (idx !== null && li.style.order !== idx) li.style.order = idx;
+      // Empty caption parts (a blank title, a description that's only a line break, a button with no
+      // link or words) take no space, and a card with no text at all ends at the photo
+      var any = false;
+      li.querySelectorAll('.caption-title, .caption-text').forEach(function (el) {
+        var empty = !el.textContent.replace(/[\s\u00a0]+/g, '');
+        el.classList.toggle('shg-pg-empty', empty);
+        if (!empty && getComputedStyle(el).display !== 'none') any = true;
+      });
+      var b = li.querySelector('a.caption-button');
+      if (b) {
+        var real = !!(b.getAttribute('href') || '').trim() && !!b.textContent.replace(/[\s\u00a0]+/g, '');
+        b.classList.toggle('shg-pg-empty', !real);
+        if (real) any = true;
+      }
+      li.classList.toggle('shg-pg-notext', !any);
       var img = li.querySelector('.image-container img');
       if (img && !img.getAttribute('src') && img.getAttribute('data-src')) img.setAttribute('src', img.getAttribute('data-src'));
     });
@@ -88,7 +103,7 @@
         g.shgObserved = true;
         var t;
         new MutationObserver(function (m) {
-          if (m.every(function (r) { return [].every.call(r.addedNodes, function (n) { return n.classList && n.classList.contains('shg-gal__nav'); }); })) return;
+          if (m.every(function (r) { return r.addedNodes.length && !r.removedNodes.length && [].every.call(r.addedNodes, function (n) { return n.classList && n.classList.contains('shg-gal__nav'); }); })) return;
           clearTimeout(t); t = setTimeout(function () { prepPhotos(g); g.shgSlider(); }, 80);
         }).observe(g, { childList: true, subtree: true });
       }

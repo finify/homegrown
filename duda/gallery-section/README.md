@@ -10,7 +10,7 @@ To add photos, click the gallery and choose **Add images**; you can pick several
 - **Title** and **Description** become the card's text;
 - the **Button** with a link becomes the card's "→" link (a button with no link isn't shown).
 
-Photos without any text show as picture-only cards.
+Text always shows (not only on hover). Photos without any text (or with it hidden) show as picture-only cards, with no empty space below; a button with no link or words is left out.
 
 The **Gallery page** keeps its own photo grid, and the What's On workshop list keeps its own cards: the design is chosen by the page. Styles: `after/photo-gallery-cards.css`; the slider and arrows are in `site.js`.
 
